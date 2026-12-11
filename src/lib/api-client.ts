@@ -102,7 +102,8 @@ export const api = {
   logout: () => apiFetch('/api/auth/login', { method: 'DELETE' }),
   changePassword: (currentPassword: string, newPassword: string) =>
     apiFetch('/api/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } }),
-  forgotPassword: (email: string) => apiFetch('/api/auth/forgot', { method: 'POST', body: { email } }),
+  forgotPassword: (fullName: string, email: string, registerNumber: string) =>
+    apiFetch('/api/auth/forgot', { method: 'POST', body: { fullName, email, registerNumber } }),
   listForgotRequests: () => apiFetch('/api/auth/forgot/manage'),
   manageForgotRequest: (id: string, action: string) =>
     apiFetch('/api/auth/forgot/manage', { method: 'POST', body: { id, action } }),

@@ -272,7 +272,7 @@ function PlacementMetricsApp() {
     setAuthBusy(true);
     try {
       if (authMode === 'forgot') {
-        await api.forgotPassword(email);
+        await api.forgotPassword(regForm.fullName, email, regForm.registerNumber);
         notify('Password reset request submitted for coordinator approval.');
         setAuthMode('login');
         return;
@@ -451,6 +451,31 @@ function PlacementMetricsApp() {
                   className={`w-full h-10 px-3 text-sm border ${theme.border} ${theme.surface} ${theme.radius} focus:outline-none focus:ring-2 focus:ring-blue-600/30`}
                 />
               </div>
+
+              {authMode === 'forgot' && (
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>Register number</label>
+                    <input
+                      required
+                      value={regForm.registerNumber}
+                      onChange={(e) => setRegForm({ ...regForm, registerNumber: e.target.value })}
+                      placeholder="RA2511026010905"
+                      className={`w-full h-9 px-3 font-mono border ${theme.border} ${theme.surface} ${theme.radius}`}
+                    />
+                  </div>
+                  <div>
+                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>Full name</label>
+                    <input
+                      required
+                      value={regForm.fullName}
+                      onChange={(e) => setRegForm({ ...regForm, fullName: e.target.value })}
+                      placeholder="Full name"
+                      className={`w-full h-9 px-3 border ${theme.border} ${theme.surface} ${theme.radius}`}
+                    />
+                  </div>
+                </div>
+              )}
 
               {authMode === 'register' && (
                 <div className="grid grid-cols-2 gap-3 text-xs">
