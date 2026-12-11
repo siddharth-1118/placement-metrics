@@ -105,30 +105,40 @@ const THEMES: Record<string, ThemeConfig> = {
   }
 };
 
+const FACULTY_MENTOR = {
+  name: 'Dr. K. Vijayalakshmi',
+  facultyId: '102934',
+  department: 'CINTEL',
+  mobile: '8681998954',
+  email: 'vijaylak@srmist.edu.in',
+  faClass: 'AD2',
+  photo: '/faculty-mentor.jpg'
+};
+
 const DEVELOPERS = [
   {
     name: 'Sai Siddharth',
     initials: 'SS',
-    role: 'Data & Analytics Engineer',
+    role: 'Backend, Database, Scrapers & Deployment',
     group: 'II Year · Section AD2',
-    bio: 'Designed the 11-component AD2 placement rubric, XLSX exporters, and institutional reporting.',
-    skills: ['Analytics', 'SQL', 'Python', 'UI Systems']
+    bio: 'Built the Next.js API backend, Prisma & Supabase PostgreSQL database, 11-component AD2 scoring engine, GitHub & LeetCode scrapers, Nodemailer email outreach, XLSX exporters, and Vercel deployment.',
+    skills: ['Next.js API', 'PostgreSQL', 'Prisma', 'Scrapers', 'TypeScript']
   },
   {
     name: 'Malik Mohmmad Ausaib',
     initials: 'MA',
-    role: 'Lead Full-Stack Developer',
+    role: 'Frontend',
     group: 'II Year · Section AD2',
-    bio: 'Architected the Placement Metrics portal, automated scoring engine, and coordinator review workflows.',
-    skills: ['React', 'Next.js', 'Prisma', 'PostgreSQL']
+    bio: 'Built the React & Next.js frontend views, interactive student and coordinator workflows, and client state integration.',
+    skills: ['React', 'Next.js', 'TypeScript', 'Client Workflows']
   },
   {
     name: 'Y Harshitha',
     initials: 'YH',
-    role: 'Developer & UX Systems',
+    role: 'UI Design',
     group: 'II Year · Section AD2',
-    bio: 'Designed student placement analytics workflows, document verification queues, and automated missing-document reminder templates.',
-    skills: ['Product Design', 'React', 'Analytics', 'Workflow UX', 'SQL']
+    bio: 'Designed the visual layout, typography, spacing system, and interface components across the portal.',
+    skills: ['UI Design', 'Design Systems', 'Typography', 'UX']
   }
 ];
 
@@ -661,6 +671,23 @@ function PlacementMetricsApp() {
                   <X className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               </div>
+              <div className={`p-4 border ${theme.border} ${theme.subtle} ${theme.radius} flex flex-col sm:flex-row items-start sm:items-center gap-4`}>
+                <img
+                  src={FACULTY_MENTOR.photo}
+                  alt={FACULTY_MENTOR.name}
+                  className={`w-20 h-20 object-cover border ${theme.border} ${theme.radius} shrink-0`}
+                />
+                <div className="space-y-1 text-xs">
+                  <div className={`font-medium ${theme.accentText}`}>Faculty Mentor</div>
+                  <div className="text-sm font-medium">{FACULTY_MENTOR.name}</div>
+                  <div className={`font-mono ${theme.textMuted}`}>
+                    Faculty ID: {FACULTY_MENTOR.facultyId} · Dept: {FACULTY_MENTOR.department} · FA Class: {FACULTY_MENTOR.faClass}
+                  </div>
+                  <div className={theme.textSecondary}>
+                    Mail: <a href={`mailto:${FACULTY_MENTOR.email}`} className={`${theme.accentText} hover:underline`}>{FACULTY_MENTOR.email}</a> · Mobile: <span className="font-mono tabular-nums">{FACULTY_MENTOR.mobile}</span>
+                  </div>
+                </div>
+              </div>
               <div className="grid sm:grid-cols-3 gap-4">
                 {DEVELOPERS.map((dev) => (
                   <div key={dev.name} className={`p-4 border ${theme.border} ${theme.subtle} ${theme.radius} flex flex-col justify-between space-y-3`}>
@@ -873,6 +900,23 @@ function PlacementMetricsApp() {
               <h1 className="text-xl font-medium tracking-tight">About Placement Metrics</h1>
               <p className={`text-xs mt-1 ${theme.textMuted}`}>SRM Institute of Science and Technology · Section AD2</p>
             </div>
+            <Card theme={theme} className="p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+              <img
+                src={FACULTY_MENTOR.photo}
+                alt={FACULTY_MENTOR.name}
+                className={`w-24 h-24 object-cover border ${theme.border} ${theme.radius} shrink-0`}
+              />
+              <div className="space-y-1.5 text-xs">
+                <div className={`font-medium ${theme.accentText}`}>Faculty Mentor</div>
+                <div className="text-base font-medium">{FACULTY_MENTOR.name}</div>
+                <div className={`font-mono ${theme.textMuted}`}>
+                  Faculty ID: {FACULTY_MENTOR.facultyId} · Department: {FACULTY_MENTOR.department} · FA Class: {FACULTY_MENTOR.faClass}
+                </div>
+                <div className={theme.textSecondary}>
+                  Mail: <a href={`mailto:${FACULTY_MENTOR.email}`} className={`${theme.accentText} hover:underline`}>{FACULTY_MENTOR.email}</a> · Mobile: <span className="font-mono tabular-nums">{FACULTY_MENTOR.mobile}</span>
+                </div>
+              </div>
+            </Card>
             <div className="grid sm:grid-cols-3 gap-4">
               {DEVELOPERS.map((dev) => (
                 <Card key={dev.name} theme={theme} className="p-5 space-y-3">
