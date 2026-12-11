@@ -55,6 +55,9 @@ const DEVELOPERS = [
     initials: 'MA',
     role: 'Frontend',
     group: 'II Year · Section AO1',
+    regNo: 'RA2511026010905',
+    linkedin: 'https://www.linkedin.com/in/malikausaib/',
+    photo: '/malik-ausaib.jpg',
     bio: 'Built the React & Next.js frontend views, interactive student and coordinator workflows, and client state integration.',
     skills: ['React', 'Next.js', 'TypeScript', 'Workflows']
   },
@@ -138,19 +141,39 @@ function FacultyAndTeamSection() {
       </SurfaceCard>
 
       <div className="grid sm:grid-cols-3 gap-4">
-        {DEVELOPERS.map((dev) => (
+        {DEVELOPERS.map((dev: any) => (
           <SurfaceCard key={dev.name} className="p-5 flex flex-col justify-between space-y-3">
             <div>
-              <div className="w-9 h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-mono font-medium text-xs flex items-center justify-center mb-3">
-                {dev.initials}
-              </div>
+              {dev.photo ? (
+                <img
+                  src={dev.photo}
+                  alt={dev.name}
+                  className="w-12 h-12 object-cover rounded-lg border border-[var(--border-subtle)] mb-3"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-mono font-medium text-xs flex items-center justify-center mb-3">
+                  {dev.initials}
+                </div>
+              )}
               <div className="text-sm font-medium text-[var(--text-primary)]">{dev.name}</div>
               <div className="text-xs font-medium text-[var(--accent-text)] mt-0.5">{dev.role}</div>
-              <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5 mb-2">{dev.group}</div>
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{dev.bio}</p>
+              <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5">
+                {dev.group}{dev.regNo ? ` · ${dev.regNo}` : ''}
+              </div>
+              {dev.linkedin && (
+                <a
+                  href={dev.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-block text-xs text-[var(--accent-text)] hover:underline mt-1"
+                >
+                  LinkedIn Profile
+                </a>
+              )}
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)] mt-2">{dev.bio}</p>
             </div>
             <div className="flex flex-wrap gap-1.5 pt-3 border-t border-[var(--border-subtle)]">
-              {dev.skills.map((s) => (
+              {dev.skills.map((s: string) => (
                 <span key={s} className="text-[11px] px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                   {s}
                 </span>
