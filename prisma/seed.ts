@@ -21,6 +21,15 @@ const COORDINATORS = [
     canScore: true,
   },
   {
+    reg: "102934",
+    name: "Dr. K. Vijayalakshmi",
+    email: "vijaylak@srmist.edu.in",
+    password: "Vijaya@102934",
+    superAdmin: true,
+    canView: true,
+    canScore: true,
+  },
+  {
     reg: "COORD-FACULTY-01",
     name: "Dr. Ramesh (Placement Coordinator)",
     email: "coordinator@srmist.edu.in",
