@@ -49,6 +49,7 @@ const DEVELOPERS = [
     group: 'II Year · Section AO1',
     regNo: 'RA2511026010906',
     email: 'sv3824@srmist.edu.in',
+    linkedin: 'https://www.linkedin.com/in/sai-siddharth-ba0a92369',
     photo: '/sai-siddharth.jpg',
     bio: 'Built the Next.js API backend, Prisma & Supabase PostgreSQL database, 11-component AD2 scoring engine, GitHub & LeetCode scrapers, Nodemailer email outreach, XLSX exporters, and Vercel deployment.',
     skills: ['Next.js API', 'PostgreSQL', 'Prisma', 'Scrapers']
