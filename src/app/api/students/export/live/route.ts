@@ -5,7 +5,7 @@ import { buildXlsx, type XlsxRow } from "@/lib/xlsx";
 
 export const dynamic = "force-dynamic";
 
-const DEFAULT_SYNC_TOKEN = "srm_AD1_matrix_feed";
+const DEFAULT_SYNC_TOKEN = "srm_AD2_matrix_feed";
 
 function getExpectedToken(): string {
   return process.env.SYNC_TOKEN || DEFAULT_SYNC_TOKEN;
@@ -167,7 +167,7 @@ export async function GET(req: Request) {
     return [
       s.registerNumber,
       s.fullName,
-      "AD1",
+      "AD2",
       "B.Tech - AIML",
       s.facultyAdvisor || "Dr. Kaliraj G",
       tenthScore,
@@ -242,14 +242,14 @@ export async function GET(req: Request) {
       headers,
       rows: xlsxRows,
       columnWidths,
-      sheetName: "AD1 Placement Matrix",
+      sheetName: "AD2 Placement Matrix",
     });
 
     return new NextResponse(new Uint8Array(buffer), {
       status: 200,
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "Content-Disposition": 'inline; filename="SRM_Placement_Matrix_AD1_Live.xlsx"',
+        "Content-Disposition": 'inline; filename="SRM_Placement_Matrix_AD2_Live.xlsx"',
         "Access-Control-Allow-Origin": "*",
         "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
       },
@@ -276,7 +276,7 @@ export async function GET(req: Request) {
     status: 200,
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": 'inline; filename="SRM_Placement_Matrix_AD1_Live.csv"',
+      "Content-Disposition": 'inline; filename="SRM_Placement_Matrix_AD2_Live.csv"',
       "Access-Control-Allow-Origin": "*",
       "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
     },

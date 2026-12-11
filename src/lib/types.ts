@@ -4,7 +4,7 @@ export type ScrapeMode = "live" | "mock";
 export type StudentStatus = "PENDING" | "VERIFIED";
 
 /**
- * Score caps per the official AD1 rubric (Placement Cell PPT, total 100):
+ * Score caps per the official AD2 rubric (Placement Cell PPT, total 100):
  *   10th 2.5 + 12th 2.5 + CGPA 5 | GitHub 15 | Coding 10 | Internship 10 |
  *   Certifications 15 | Projects 5 | Full-stack 5 | Hackathons 10 |
  *   In-house 8 | Membership 2 | SHL 10
@@ -26,7 +26,7 @@ export const SCORE_CAPS = {
 export const TOTAL_CAP = 100;
 
 /**
- * The official SRM School of Computing placement metrics (AD1 rubric, 100
+ * The official SRM School of Computing placement metrics (AD2 rubric, 100
  * marks) — used for the on-screen "Matrix Rules" reference table. The 13
  * official metrics collapse into the 11 scored components of SCORE_CAPS
  * (academic combines 10th + 12th + CGPA; projects/in-house/FSD are shown

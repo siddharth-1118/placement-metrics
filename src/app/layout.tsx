@@ -15,8 +15,8 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Placement Metrics — Section AD1",
-  description: "Institutional placement readiness and document verification portal for Section AD1",
+  title: "Placement Metrics — Section AD2",
+  description: "Institutional placement readiness and document verification portal for Section AD2",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
