@@ -66,6 +66,9 @@ const DEVELOPERS = [
     initials: 'YH',
     role: 'UI Design',
     group: 'II Year · Section AO1',
+    regNo: 'RA2511026010871',
+    email: 'hy7118@srmist.edu.in',
+    linkedin: 'https://www.linkedin.com/in/harshitha-reddy-54aa83384',
     bio: 'Designed the visual layout, typography, spacing system, and interface components across the portal.',
     skills: ['UI Design', 'Design Systems', 'Typography', 'UX']
   }
@@ -160,6 +163,14 @@ function FacultyAndTeamSection() {
               <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5">
                 {dev.group}{dev.regNo ? ` · ${dev.regNo}` : ''}
               </div>
+              {dev.email && (
+                <a
+                  href={`mailto:${dev.email}`}
+                  className="block text-xs text-[var(--text-secondary)] hover:underline mt-0.5"
+                >
+                  {dev.email}
+                </a>
+              )}
               {dev.linkedin && (
                 <a
                   href={dev.linkedin}
