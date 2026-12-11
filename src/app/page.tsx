@@ -2,11 +2,13 @@
 
 import React, { useState, useEffect, Component } from 'react';
 import {
-  LayoutDashboard, User, Briefcase, FileText, Bell, Palette,
+  LayoutDashboard, User, Briefcase, FileText, Bell,
   Settings, LogOut, Menu, X, Mail, Shield, Users, Info,
-  Eye, EyeOff, FileCheck, ChevronRight, Check, Lock, KeyRound, Code2, CheckCircle2
+  Eye, EyeOff, FileCheck, ChevronRight, Lock, KeyRound, Code2,
+  CheckCircle2, Sun, Moon
 } from 'lucide-react';
 import { api } from '@/lib/api-client';
+import { SurfaceCard } from '@/components/ui/Primitives';
 import {
   StudentDashboardView,
   StudentProfileView,
@@ -14,8 +16,7 @@ import {
   StudentProjectsView,
   StudentDocumentsView,
   NotificationsView,
-  RubricRulesView,
-  type ThemeConfig
+  RubricRulesView
 } from '@/components/StudentViews';
 import {
   CoordinatorDashboardView,
@@ -29,81 +30,6 @@ import {
   AdminForgotRequestsView,
   AdminSettingsArchivesView
 } from '@/components/AdminViews';
-
-const THEMES: Record<string, ThemeConfig> = {
-  normal: {
-    id: 'normal',
-    name: 'Slate',
-    category: 'Light',
-    subtitle: 'Cool slate neutral ramp with cobalt accent',
-    isDark: false,
-    canvas: 'bg-[#F5F7FA]',
-    surface: 'bg-white',
-    subtle: 'bg-[#ECEFF4]',
-    hoverRow: 'hover:bg-[#F5F7FA]',
-    border: 'border-[#111827]/10',
-    textPrimary: 'text-[#111827]',
-    textSecondary: 'text-[#4B5565]',
-    textMuted: 'text-[#6B7487]',
-    btnPrimary: 'bg-[#111827] hover:bg-[#1F2937] text-white',
-    btnAccent: 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white',
-    accentText: 'text-[#1D4ED8]',
-    activeNav: 'bg-[#ECEFF4] text-[#111827] border-[#111827]/12',
-    radius: 'rounded-lg',
-    cardRadius: 'rounded-xl',
-    strokePrimary: '#1D4ED8',
-    strokeSecondary: '#94A3B8',
-    swatches: ['#F5F7FA', '#FFFFFF', '#1D4ED8', '#111827']
-  },
-  light: {
-    id: 'light',
-    name: 'Paper',
-    category: 'Light',
-    subtitle: 'High-clarity white surface with graphite ink',
-    isDark: false,
-    canvas: 'bg-[#FAFAFA]',
-    surface: 'bg-white',
-    subtle: 'bg-[#F4F4F5]',
-    hoverRow: 'hover:bg-[#F4F4F5]/70',
-    border: 'border-[#171717]/10',
-    textPrimary: 'text-[#171717]',
-    textSecondary: 'text-[#525252]',
-    textMuted: 'text-[#737373]',
-    btnPrimary: 'bg-[#171717] hover:bg-[#262626] text-white',
-    btnAccent: 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white',
-    accentText: 'text-[#1D4ED8]',
-    activeNav: 'bg-[#F4F4F5] text-[#171717] border-[#171717]/12',
-    radius: 'rounded-lg',
-    cardRadius: 'rounded-xl',
-    strokePrimary: '#1D4ED8',
-    strokeSecondary: '#A1A1AA',
-    swatches: ['#FAFAFA', '#FFFFFF', '#1D4ED8', '#171717']
-  },
-  dark: {
-    id: 'dark',
-    name: 'Graphite',
-    category: 'Dark',
-    subtitle: 'Low-glare graphite ramp with cobalt accent',
-    isDark: true,
-    canvas: 'bg-[#141415]',
-    surface: 'bg-[#19191B]',
-    subtle: 'bg-[#232325]',
-    hoverRow: 'hover:bg-[#232325]',
-    border: 'border-[#EDEDED]/10',
-    textPrimary: 'text-[#EDEDED]',
-    textSecondary: 'text-[#A1A1A6]',
-    textMuted: 'text-[#85858B]',
-    btnPrimary: 'bg-[#EDEDED] hover:bg-[#D4D4D8] text-[#141415]',
-    btnAccent: 'bg-[#3B82F6] hover:bg-[#2563EB] text-white',
-    accentText: 'text-[#60A5FA]',
-    activeNav: 'bg-[#232325] text-[#EDEDED] border-[#EDEDED]/12',
-    radius: 'rounded-lg',
-    cardRadius: 'rounded-xl',
-    strokePrimary: '#3B82F6',
-    strokeSecondary: '#52525B',
-    swatches: ['#141415', '#19191B', '#3B82F6', '#EDEDED']
-  }
-};
 
 const FACULTY_MENTOR = {
   name: 'Dr. K. Vijayalakshmi',
@@ -122,7 +48,7 @@ const DEVELOPERS = [
     role: 'Backend, Database, Scrapers & Deployment',
     group: 'II Year · Section AO1',
     bio: 'Built the Next.js API backend, Prisma & Supabase PostgreSQL database, 11-component AD2 scoring engine, GitHub & LeetCode scrapers, Nodemailer email outreach, XLSX exporters, and Vercel deployment.',
-    skills: ['Next.js API', 'PostgreSQL', 'Prisma', 'Scrapers', 'TypeScript']
+    skills: ['Next.js API', 'PostgreSQL', 'Prisma', 'Scrapers']
   },
   {
     name: 'Malik Mohmmad Ausaib',
@@ -130,7 +56,7 @@ const DEVELOPERS = [
     role: 'Frontend',
     group: 'II Year · Section AO1',
     bio: 'Built the React & Next.js frontend views, interactive student and coordinator workflows, and client state integration.',
-    skills: ['React', 'Next.js', 'TypeScript', 'Client Workflows']
+    skills: ['React', 'Next.js', 'TypeScript', 'Workflows']
   },
   {
     name: 'Y Harshitha',
@@ -153,18 +79,14 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center p-6 bg-[#F5F7FA] text-[#111827]">
-          <div className="max-w-md w-full p-6 bg-white border border-[#111827]/10 rounded-xl space-y-3">
+        <div className="min-h-screen flex items-center justify-center p-6">
+          <SurfaceCard className="max-w-md w-full p-6 space-y-3">
             <h2 className="text-base font-medium">Something went wrong</h2>
-            <p className="text-xs text-[#6B7487]">{this.state.error?.message || 'Unexpected application error'}</p>
-            <button
-              type="button"
-              onClick={() => window.location.reload()}
-              className="h-9 px-4 text-xs font-medium bg-[#111827] text-white rounded-lg"
-            >
+            <p className="text-xs text-[var(--text-muted)]">{this.state.error?.message || 'Unexpected application error'}</p>
+            <button type="button" onClick={() => window.location.reload()} className="pm-btn-primary h-9 px-4 text-xs">
               Reload page
             </button>
-          </div>
+          </SurfaceCard>
         </div>
       );
     }
@@ -172,28 +94,71 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
   }
 }
 
-function BrandLogo({ theme, subLabel = 'II Year · Section AD2' }: { theme: ThemeConfig; subLabel?: string }) {
+function BrandLogo({ subLabel = 'II Year · Section AD2' }: { subLabel?: string }) {
   return (
     <div className="flex items-center gap-3 select-none">
-      <div className={`w-8 h-8 ${theme.radius} flex items-center justify-center border ${theme.border} ${theme.subtle}`}>
-        <svg viewBox="0 0 20 20" className="w-4 h-4" fill="none">
-          <rect x="2.5" y="11" width="3.5" height="6.5" rx="0.75" fill={theme.strokeSecondary} />
-          <rect x="8.25" y="7" width="3.5" height="10.5" rx="0.75" fill={theme.strokeSecondary} />
-          <rect x="14" y="2.5" width="3.5" height="15" rx="0.75" fill={theme.strokePrimary} />
+      <div className="w-9 h-9 rounded-lg flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
+        <svg viewBox="0 0 20 20" className="w-4 h-4" fill="none" aria-hidden="true">
+          <rect x="2.5" y="11" width="3.5" height="6.5" rx="0.75" fill="var(--text-muted)" />
+          <rect x="8.25" y="7" width="3.5" height="10.5" rx="0.75" fill="var(--text-secondary)" />
+          <rect x="14" y="2.5" width="3.5" height="15" rx="0.75" fill="var(--accent)" />
         </svg>
       </div>
       <div className="leading-tight">
-        <div className={`text-base font-semibold tracking-tight leading-none ${theme.textPrimary}`}>Placement Metrics</div>
-        <div className={`text-xs font-mono mt-1 ${theme.textMuted}`}>{subLabel}</div>
+        <div className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">Placement Metrics</div>
+        <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5">{subLabel}</div>
       </div>
     </div>
   );
 }
 
-function Card({ theme, className = '', children }: { theme: ThemeConfig; className?: string; children: React.ReactNode }) {
+function FacultyAndTeamSection() {
   return (
-    <div className={`border ${theme.border} ${theme.surface} ${theme.cardRadius || theme.radius} ${theme.isDark ? '' : 'shadow-[0_1px_2px_rgba(0,0,0,0.04)]'} ${className}`}>
-      {children}
+    <div className="space-y-4">
+      <SurfaceCard className="p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+        <img
+          src={FACULTY_MENTOR.photo}
+          alt={FACULTY_MENTOR.name}
+          className="w-20 h-20 object-cover rounded-xl border border-[var(--border-subtle)] shrink-0"
+        />
+        <div className="space-y-1 text-xs">
+          <div className="font-medium text-[var(--accent-text)]">Faculty Mentor</div>
+          <div className="text-base font-medium text-[var(--text-primary)]">{FACULTY_MENTOR.name}</div>
+          <div className="font-mono text-[var(--text-muted)]">
+            Faculty ID: {FACULTY_MENTOR.facultyId} · Dept: {FACULTY_MENTOR.department} · FA Class: {FACULTY_MENTOR.faClass}
+          </div>
+          <div className="text-[var(--text-secondary)]">
+            Mail:{' '}
+            <a href={`mailto:${FACULTY_MENTOR.email}`} className="text-[var(--accent-text)] hover:underline">
+              {FACULTY_MENTOR.email}
+            </a>{' '}
+            · Mobile: <span className="font-mono tabular-nums">{FACULTY_MENTOR.mobile}</span>
+          </div>
+        </div>
+      </SurfaceCard>
+
+      <div className="grid sm:grid-cols-3 gap-4">
+        {DEVELOPERS.map((dev) => (
+          <SurfaceCard key={dev.name} className="p-5 flex flex-col justify-between space-y-3">
+            <div>
+              <div className="w-9 h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-mono font-medium text-xs flex items-center justify-center mb-3">
+                {dev.initials}
+              </div>
+              <div className="text-sm font-medium text-[var(--text-primary)]">{dev.name}</div>
+              <div className="text-xs font-medium text-[var(--accent-text)] mt-0.5">{dev.role}</div>
+              <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5 mb-2">{dev.group}</div>
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{dev.bio}</p>
+            </div>
+            <div className="flex flex-wrap gap-1.5 pt-3 border-t border-[var(--border-subtle)]">
+              {dev.skills.map((s) => (
+                <span key={s} className="text-[11px] px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                  {s}
+                </span>
+              ))}
+            </div>
+          </SurfaceCard>
+        ))}
+      </div>
     </div>
   );
 }
@@ -201,12 +166,18 @@ function Card({ theme, className = '', children }: { theme: ThemeConfig; classNa
 function PlacementMetricsApp() {
   const [booting, setBooting] = useState(true);
   const [user, setUser] = useState<any>(null);
-  const [themeId, setThemeId] = useState('normal');
+  const [themeMode, setThemeMode] = useState<'light' | 'dark'>('light');
   const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'forgot'>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [showWelcomeAbout, setShowWelcomeAbout] = useState(false);
   const [regForm, setRegForm] = useState({
     registerNumber: '',
     fullName: '',
@@ -218,19 +189,20 @@ function PlacementMetricsApp() {
     githubUrl: '',
     leetcodeUrl: ''
   });
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [authBusy, setAuthBusy] = useState(false);
-  const [authError, setAuthError] = useState('');
-  const [showWelcomeAbout, setShowWelcomeAbout] = useState(false);
 
   const [mySubmission, setMySubmission] = useState<any>(null);
   const [students, setStudents] = useState<any[]>([]);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [selectedStudentDetail, setSelectedStudentDetail] = useState<any>(null);
 
-  const theme = THEMES[themeId] || THEMES.normal;
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', themeMode);
+    if (themeMode === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [themeMode]);
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -355,102 +327,143 @@ function PlacementMetricsApp() {
 
   if (booting) {
     return (
-      <div className={`min-h-screen flex items-center justify-center ${theme.canvas} ${theme.textPrimary}`}>
-        <div className="text-xs font-mono">Loading Placement Metrics...</div>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-xs font-mono text-[var(--text-muted)]">Loading Placement Metrics...</div>
       </div>
     );
   }
 
+  // ==========================================================================
+  // LANDING & AUTH VIEW
+  // ==========================================================================
   if (!user) {
     return (
-      <div className={`min-h-screen flex flex-col justify-between relative ${theme.canvas} ${theme.textPrimary}`}>
-        <header className={`relative z-10 h-14 border-b ${theme.border} ${theme.surface}`}>
+      <div className="min-h-screen flex flex-col justify-between">
+        <header className="h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
-            <BrandLogo theme={theme} />
-            <div className="flex items-center gap-3">
-              <select
-                aria-label="Theme"
-                value={themeId}
-                onChange={(e) => setThemeId(e.target.value)}
-                className={`h-8 text-xs font-medium px-3 border ${theme.border} ${theme.surface} ${theme.radius} ui-transition focus:outline-none`}
+            <BrandLogo />
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setThemeMode(themeMode === 'light' ? 'dark' : 'light')}
+                aria-label="Toggle color theme"
+                className="pm-btn-secondary h-8 w-8 flex items-center justify-center"
               >
-                {Object.values(THEMES).map((t) => (
-                  <option key={t.id} value={t.id}>{t.name}</option>
-                ))}
-              </select>
+                {themeMode === 'light' ? <Moon className="w-4 h-4" strokeWidth={1.5} /> : <Sun className="w-4 h-4" strokeWidth={1.5} />}
+              </button>
               <button
                 type="button"
                 onClick={() => setShowWelcomeAbout(true)}
-                className={`h-8 text-xs font-medium px-3 border ${theme.border} ${theme.subtle} ${theme.radius} ui-transition`}
+                className="pm-btn-secondary h-8 px-3 text-xs"
               >
-                About Placement Metrics
+                About & Team
               </button>
             </div>
           </div>
         </header>
 
-        <main className="relative z-10 max-w-7xl mx-auto w-full px-6 py-12 lg:py-20 grid lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 space-y-6">
-            <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-medium border ${theme.border} ${theme.surface} rounded-md ${theme.textSecondary}`}>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-              II Year · Section AD2 · Academic Year 2026
+        <main className="max-w-7xl mx-auto w-full px-6 py-12 lg:py-16 grid lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-7 space-y-8">
+            <div className="space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-md text-[var(--text-secondary)]">
+                <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                SRM School of Computing · Section AD2 · 2026
+              </div>
+              <h1 className="text-3xl sm:text-4xl font-medium tracking-tight leading-[1.12] text-[var(--text-primary)]">
+                Placement readiness and verification for Section AD2
+              </h1>
+              <p className="text-sm sm:text-base leading-relaxed max-w-xl text-[var(--text-secondary)]">
+                Track the official 100-mark placement rubric, sync live GitHub and LeetCode metrics, and verify academic proofs in one institutional portal.
+              </p>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-medium tracking-tight leading-[1.12]">
-              Placement readiness and document verification for Section AD2
-            </h1>
-            <p className={`text-sm sm:text-base leading-relaxed max-w-xl ${theme.textSecondary}`}>
-              Sign in with your college email and password to open your Student Portal, Coordinator Verification Desk, or Governance Console.
-            </p>
 
-            <div className={`grid sm:grid-cols-2 gap-4 pt-4 border-t ${theme.border}`}>
+            <SurfaceCard className="p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-[var(--text-primary)]">Official AD2 100-Mark Rubric</span>
+                <span className="text-xs font-mono text-[var(--text-muted)]">11 components</span>
+              </div>
+              <div className="grid sm:grid-cols-3 gap-3 text-xs">
+                <div className="p-3 rounded-lg bg-[var(--bg-subtle)]">
+                  <div className="text-[var(--text-muted)]">Academics & Coding</div>
+                  <div className="text-xl font-mono font-medium mt-1">35 <span className="text-xs text-[var(--text-muted)]">marks</span></div>
+                  <div className="text-[var(--text-muted)] mt-1">10th, 12th, CGPA, GitHub, LeetCode</div>
+                </div>
+                <div className="p-3 rounded-lg bg-[var(--bg-subtle)]">
+                  <div className="text-[var(--text-muted)]">Projects & Internships</div>
+                  <div className="text-xl font-mono font-medium mt-1">28 <span className="text-xs text-[var(--text-muted)]">marks</span></div>
+                  <div className="text-[var(--text-muted)] mt-1">Internships, FSD, UROP/SERI</div>
+                </div>
+                <div className="p-3 rounded-lg bg-[var(--bg-subtle)]">
+                  <div className="text-[var(--text-muted)]">Certs & Assessments</div>
+                  <div className="text-xl font-mono font-medium mt-1">37 <span className="text-xs text-[var(--text-muted)]">marks</span></div>
+                  <div className="text-[var(--text-muted)] mt-1">Global certs, Hackathons, SHL, IEEE</div>
+                </div>
+              </div>
+            </SurfaceCard>
+
+            <div className="grid sm:grid-cols-3 gap-4 text-xs">
               {[
-                { title: 'Student Portal', desc: '11-component placement score, live GitHub & LeetCode metrics, projects, and document uploads' },
-                { title: 'Coordinator Desk', desc: 'Document verification queue, rubric scoring, live rescrape, reminder emails, and XLSX exports' },
-                { title: 'Governance Console', desc: 'Section-scoped coordinator permissions, password reset approvals, and database backups' },
-                { title: 'Role-Scoped Sessions', desc: 'Authenticated HTTP-only sessions backed by the institutional placement database' }
+                { title: 'Student Portal', desc: 'Personal score breakdown, live GitHub & LeetCode stats, and document uploads' },
+                { title: 'Coordinator Desk', desc: 'Verification queue, rubric scoring, reminder emails, and XLSX exports' },
+                { title: 'Governance Console', desc: 'Section-scoped coordinator roles, reset approvals, and backups' }
               ].map((item) => (
-                <div key={item.title} className="pt-2">
-                  <div className="text-sm font-medium">{item.title}</div>
-                  <div className={`text-xs mt-1 leading-relaxed ${theme.textMuted}`}>{item.desc}</div>
+                <div key={item.title} className="space-y-1">
+                  <div className="font-medium text-sm text-[var(--text-primary)]">{item.title}</div>
+                  <div className="text-[var(--text-muted)] leading-relaxed">{item.desc}</div>
                 </div>
               ))}
             </div>
-
-            <div className="flex items-center gap-4 pt-2 text-xs font-medium">
-              <button type="button" onClick={() => setShowWelcomeAbout(true)} className={`${theme.accentText} hover:underline flex items-center gap-1`}>
-                About Placement Metrics <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
-              </button>
-            </div>
           </div>
 
-          <Card theme={theme} className="lg:col-span-5 p-6">
-            <div className="mb-6">
+          <SurfaceCard className="lg:col-span-5 p-6">
+            <div className="grid grid-cols-3 gap-1 p-1 rounded-lg bg-[var(--bg-subtle)] mb-6 text-xs">
+              {[
+                { id: 'login', label: 'Sign in' },
+                { id: 'register', label: 'Register' },
+                { id: 'forgot', label: 'Reset' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => { setAuthError(''); setAuthMode(tab.id as any); }}
+                  className={`h-8 rounded-md font-medium ui-transition ${
+                    authMode === tab.id
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="mb-5">
               <h2 className="text-base font-medium tracking-tight">
                 {authMode === 'login'
-                  ? 'Sign in'
+                  ? 'Sign in to your portal'
                   : authMode === 'register'
                   ? 'First-time student registration'
                   : 'Request password reset'}
               </h2>
-              <p className={`text-xs mt-1 ${theme.textMuted}`}>
+              <p className="text-xs mt-1 text-[var(--text-muted)]">
                 {authMode === 'login'
-                  ? 'Enter your registered SRM email and password'
+                  ? 'Use your registered @srmist.edu.in email and password'
                   : authMode === 'register'
-                  ? 'Submit your academic details and create your portal password'
+                  ? 'Submit your academic details and create your password'
                   : 'Submit a reset request for coordinator approval'}
               </p>
             </div>
 
             {authError && (
-              <div className="mb-4 px-3 py-2 text-xs border border-red-500/40 bg-red-500/10 text-red-600 rounded-lg">
+              <div className="mb-4 px-3 py-2.5 text-xs border border-red-500/35 bg-red-500/10 text-red-700 dark:text-red-400 rounded-lg">
                 {authError}
               </div>
             )}
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
-                <label className={`block text-xs font-medium mb-2 ${theme.textSecondary}`}>
-                  College email
+                <label className="block text-xs font-medium mb-1.5 text-[var(--text-secondary)]">
+                  College email (@srmist.edu.in)
                 </label>
                 <input
                   type="email"
@@ -458,30 +471,30 @@ function PlacementMetricsApp() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@srmist.edu.in"
-                  className={`w-full h-10 px-3 text-sm border ${theme.border} ${theme.surface} ${theme.radius} focus:outline-none focus:ring-2 focus:ring-blue-600/30`}
+                  className="pm-input w-full h-10 px-3 text-sm"
                 />
               </div>
 
-              {authMode === 'forgot' && (
+              {(authMode === 'forgot' || authMode === 'register') && (
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>Register number</label>
+                    <label className="block font-medium mb-1 text-[var(--text-secondary)]">Register number</label>
                     <input
                       required
                       value={regForm.registerNumber}
                       onChange={(e) => setRegForm({ ...regForm, registerNumber: e.target.value })}
                       placeholder="RA2511026010905"
-                      className={`w-full h-9 px-3 font-mono border ${theme.border} ${theme.surface} ${theme.radius}`}
+                      className="pm-input w-full h-9 px-3 font-mono"
                     />
                   </div>
                   <div>
-                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>Full name</label>
+                    <label className="block font-medium mb-1 text-[var(--text-secondary)]">Full name</label>
                     <input
                       required
                       value={regForm.fullName}
                       onChange={(e) => setRegForm({ ...regForm, fullName: e.target.value })}
                       placeholder="Full name"
-                      className={`w-full h-9 px-3 border ${theme.border} ${theme.surface} ${theme.radius}`}
+                      className="pm-input w-full h-9 px-3"
                     />
                   </div>
                 </div>
@@ -490,87 +503,67 @@ function PlacementMetricsApp() {
               {authMode === 'register' && (
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div>
-                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>Register number</label>
-                    <input
-                      required
-                      value={regForm.registerNumber}
-                      onChange={(e) => setRegForm({ ...regForm, registerNumber: e.target.value })}
-                      placeholder="RA2511026010905"
-                      className={`w-full h-9 px-3 font-mono border ${theme.border} ${theme.surface} ${theme.radius}`}
-                    />
-                  </div>
-                  <div>
-                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>Full name</label>
-                    <input
-                      required
-                      value={regForm.fullName}
-                      onChange={(e) => setRegForm({ ...regForm, fullName: e.target.value })}
-                      placeholder="Full name"
-                      className={`w-full h-9 px-3 border ${theme.border} ${theme.surface} ${theme.radius}`}
-                    />
-                  </div>
-                  <div>
-                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>10th %</label>
+                    <label className="block font-medium mb-1 text-[var(--text-secondary)]">10th %</label>
                     <input
                       type="number"
                       step="0.01"
                       required
                       value={regForm.tenthPercent}
                       onChange={(e) => setRegForm({ ...regForm, tenthPercent: e.target.value })}
-                      className={`w-full h-9 px-3 font-mono border ${theme.border} ${theme.surface} ${theme.radius}`}
+                      className="pm-input w-full h-9 px-3 font-mono"
                     />
                   </div>
                   <div>
-                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>12th %</label>
+                    <label className="block font-medium mb-1 text-[var(--text-secondary)]">12th %</label>
                     <input
                       type="number"
                       step="0.01"
                       required
                       value={regForm.twelfthPercent}
                       onChange={(e) => setRegForm({ ...regForm, twelfthPercent: e.target.value })}
-                      className={`w-full h-9 px-3 font-mono border ${theme.border} ${theme.surface} ${theme.radius}`}
+                      className="pm-input w-full h-9 px-3 font-mono"
                     />
                   </div>
                   <div>
-                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>Sem 1 SGPA</label>
+                    <label className="block font-medium mb-1 text-[var(--text-secondary)]">Sem 1 SGPA</label>
                     <input
                       type="number"
                       step="0.01"
                       required
                       value={regForm.sgpaSem1}
                       onChange={(e) => setRegForm({ ...regForm, sgpaSem1: e.target.value })}
-                      className={`w-full h-9 px-3 font-mono border ${theme.border} ${theme.surface} ${theme.radius}`}
+                      className="pm-input w-full h-9 px-3 font-mono"
                     />
                   </div>
                   <div>
-                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>Sem 2 SGPA</label>
+                    <label className="block font-medium mb-1 text-[var(--text-secondary)]">Sem 2 SGPA</label>
                     <input
                       type="number"
                       step="0.01"
                       required
                       value={regForm.sgpaSem2}
                       onChange={(e) => setRegForm({ ...regForm, sgpaSem2: e.target.value })}
-                      className={`w-full h-9 px-3 font-mono border ${theme.border} ${theme.surface} ${theme.radius}`}
+                      className="pm-input w-full h-9 px-3 font-mono"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>GitHub URL (optional)</label>
+                    <label className="block font-medium mb-1 text-[var(--text-secondary)]">GitHub URL (optional)</label>
                     <input
                       type="url"
                       value={regForm.githubUrl}
                       onChange={(e) => setRegForm({ ...regForm, githubUrl: e.target.value })}
                       placeholder="https://github.com/username"
-                      className={`w-full h-9 px-3 border ${theme.border} ${theme.surface} ${theme.radius}`}
+                      className="pm-input w-full h-9 px-3"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className={`block font-medium mb-1 ${theme.textSecondary}`}>LeetCode URL (optional)</label>
+                    <label className="block font-medium mb-1 text-[var(--text-secondary)]">LeetCode URL (optional)</label>
                     <input
                       type="url"
                       value={regForm.leetcodeUrl}
                       onChange={(e) => setRegForm({ ...regForm, leetcodeUrl: e.target.value })}
                       placeholder="https://leetcode.com/u/username"
-                      className={`w-full h-9 px-3 border ${theme.border} ${theme.surface} ${theme.radius}`}
+                      className="pm-input w-full h-9 px-3"
                     />
                   </div>
                 </div>
@@ -578,22 +571,20 @@ function PlacementMetricsApp() {
 
               {authMode !== 'forgot' && (
                 <div>
-                  <label className={`block text-xs font-medium mb-2 ${theme.textSecondary}`}>
-                    Password
-                  </label>
+                  <label className="block text-xs font-medium mb-1.5 text-[var(--text-secondary)]">Password</label>
                   <div className="relative">
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className={`w-full h-10 px-3 pr-10 text-sm border ${theme.border} ${theme.surface} ${theme.radius} focus:outline-none focus:ring-2 focus:ring-blue-600/30`}
+                      className="pm-input w-full h-10 px-3 pr-10 text-sm"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className={`absolute right-3 top-3 ${theme.textMuted}`}
+                      className="absolute right-3 top-3 text-[var(--text-muted)]"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
                     </button>
@@ -601,19 +592,7 @@ function PlacementMetricsApp() {
                 </div>
               )}
 
-              {authMode === 'login' && (
-                <div className="flex items-center justify-end text-xs">
-                  <button type="button" onClick={() => setAuthMode('forgot')} className={`font-medium ${theme.accentText} hover:underline`}>
-                    Forgot password?
-                  </button>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={authBusy}
-                className={`w-full h-10 text-sm font-medium ${theme.radius} ${theme.btnPrimary} ui-transition active:scale-[0.98] disabled:opacity-50`}
-              >
+              <button type="submit" disabled={authBusy} className="pm-btn-primary w-full h-10 text-sm disabled:opacity-50">
                 {authBusy
                   ? 'Please wait...'
                   : authMode === 'login'
@@ -623,92 +602,43 @@ function PlacementMetricsApp() {
                   : 'Submit reset request'}
               </button>
             </form>
-
-            <div className={`mt-4 pt-3 border-t ${theme.border} text-center text-xs ${theme.textMuted}`}>
-              {authMode === 'login' ? (
-                <>
-                  New student?{' '}
-                  <button
-                    type="button"
-                    onClick={() => { setAuthError(''); setAuthMode('register'); }}
-                    className={`font-medium ${theme.accentText} hover:underline`}
-                  >
-                    First-time registration
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => { setAuthError(''); setAuthMode('login'); }}
-                  className={`font-medium ${theme.accentText} hover:underline`}
-                >
-                  Return to sign in
-                </button>
-              )}
-            </div>
-          </Card>
+          </SurfaceCard>
         </main>
 
-        <footer className={`relative z-10 border-t ${theme.border} ${theme.surface} py-4`}>
+        <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-4">
           <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <div className={`font-medium ${theme.textSecondary}`}>© 2026 Placement Metrics</div>
-            <div className={`flex flex-wrap items-center gap-4 ${theme.textMuted}`}>
-              <button type="button" onClick={() => setShowWelcomeAbout(true)} className="hover:underline">About Us</button>
+            <div className="font-medium text-[var(--text-secondary)]">© 2026 Placement Metrics · Section AD2</div>
+            <div className="flex flex-wrap items-center gap-4 text-[var(--text-muted)]">
+              <button type="button" onClick={() => setShowWelcomeAbout(true)} className="hover:underline">Faculty Mentor</button>
               <button type="button" onClick={() => setShowWelcomeAbout(true)} className="hover:underline">Developers</button>
             </div>
           </div>
         </footer>
 
         {showWelcomeAbout && (
-          <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-            <Card theme={theme} className="max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-6">
-              <div className="flex items-center justify-between border-b border-inherit pb-4">
+          <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
+            <SurfaceCard className="max-w-3xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-6">
+              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
                 <div>
                   <h3 className="text-base font-medium">About Placement Metrics</h3>
-                  <p className={`text-xs ${theme.textMuted}`}>SRM School of Computing · Section AD2</p>
+                  <p className="text-xs text-[var(--text-muted)]">SRM School of Computing · Section AD2</p>
                 </div>
-                <button type="button" onClick={() => setShowWelcomeAbout(false)} className={`p-1.5 border ${theme.border} ${theme.radius}`}>
+                <button
+                  type="button"
+                  onClick={() => setShowWelcomeAbout(false)}
+                  aria-label="Close about modal"
+                  className="pm-btn-secondary h-8 w-8 flex items-center justify-center"
+                >
                   <X className="w-4 h-4" strokeWidth={1.5} />
                 </button>
               </div>
-              <div className={`p-4 border ${theme.border} ${theme.subtle} ${theme.radius} flex flex-col sm:flex-row items-start sm:items-center gap-4`}>
-                <img
-                  src={FACULTY_MENTOR.photo}
-                  alt={FACULTY_MENTOR.name}
-                  className={`w-20 h-20 object-cover border ${theme.border} ${theme.radius} shrink-0`}
-                />
-                <div className="space-y-1 text-xs">
-                  <div className={`font-medium ${theme.accentText}`}>Faculty Mentor</div>
-                  <div className="text-sm font-medium">{FACULTY_MENTOR.name}</div>
-                  <div className={`font-mono ${theme.textMuted}`}>
-                    Faculty ID: {FACULTY_MENTOR.facultyId} · Dept: {FACULTY_MENTOR.department} · FA Class: {FACULTY_MENTOR.faClass}
-                  </div>
-                  <div className={theme.textSecondary}>
-                    Mail: <a href={`mailto:${FACULTY_MENTOR.email}`} className={`${theme.accentText} hover:underline`}>{FACULTY_MENTOR.email}</a> · Mobile: <span className="font-mono tabular-nums">{FACULTY_MENTOR.mobile}</span>
-                  </div>
-                </div>
-              </div>
-              <div className="grid sm:grid-cols-3 gap-4">
-                {DEVELOPERS.map((dev) => (
-                  <div key={dev.name} className={`p-4 border ${theme.border} ${theme.subtle} ${theme.radius} flex flex-col justify-between space-y-3`}>
-                    <div>
-                      <div className={`w-10 h-10 ${theme.radius} border ${theme.border} ${theme.surface} font-mono font-medium text-xs flex items-center justify-center mb-3`}>
-                        {dev.initials}
-                      </div>
-                      <div className="text-sm font-medium">{dev.name}</div>
-                      <div className={`text-xs ${theme.accentText} font-medium`}>{dev.role}</div>
-                      <div className={`text-xs mb-2 font-mono ${theme.textMuted}`}>{dev.group}</div>
-                      <p className={`text-xs leading-relaxed ${theme.textSecondary}`}>{dev.bio}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
+              <FacultyAndTeamSection />
+            </SurfaceCard>
           </div>
         )}
 
         {toast && (
-          <div className="fixed bottom-4 right-4 z-50 px-4 py-2.5 text-xs font-medium bg-[#111827] text-white border border-white/15 rounded-lg flex items-center gap-2">
+          <div className="fixed bottom-4 right-4 z-50 px-4 py-2.5 text-xs font-medium bg-[#0f172a] text-white border border-white/15 rounded-lg flex items-center gap-2 shadow-lg">
             <CheckCircle2 className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
             {toast}
           </div>
@@ -717,6 +647,9 @@ function PlacementMetricsApp() {
     );
   }
 
+  // ==========================================================================
+  // AUTHENTICATED SHELL
+  // ==========================================================================
   const isEvaluator = user.isSuperAdmin || user.canViewSubmissions || user.evaluatorAssigned;
   const unreadCount = notifications.filter((n) => !n.readAt).length;
 
@@ -746,12 +679,11 @@ function PlacementMetricsApp() {
         ]
       : []),
     { id: 'rubric', label: 'Matrix Rules', icon: FileCheck },
-    { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadCount },
-    { id: 'themes', label: 'Appearance', icon: Palette }
+    { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadCount }
   ];
 
   const roleLabel = user.isSuperAdmin ? 'Super Admin' : isEvaluator ? 'Coordinator' : 'Student';
-  const activeNavLabel = navItems.find((n) => n.id === activeTab)?.label || 'Overview';
+  const activeNavLabel = activeTab === 'about' ? 'About & Team' : navItems.find((n) => n.id === activeTab)?.label || 'Overview';
 
   const renderPage = () => {
     switch (activeTab) {
@@ -759,8 +691,6 @@ function PlacementMetricsApp() {
         return (
           <CoordinatorDashboardView
             students={students}
-            theme={theme}
-            Card={Card}
             onRefresh={() => loadWorkspaceData(user)}
             onSelectStudent={openStudentDetail}
             notify={notify}
@@ -770,8 +700,6 @@ function PlacementMetricsApp() {
         return (
           <CoordinatorStudentsView
             students={students}
-            theme={theme}
-            Card={Card}
             onSelectStudent={openStudentDetail}
             onRefresh={() => loadWorkspaceData(user)}
             notify={notify}
@@ -781,35 +709,24 @@ function PlacementMetricsApp() {
         return (
           <CoordinatorVerifyQueueView
             students={students}
-            theme={theme}
-            Card={Card}
             onRefresh={() => loadWorkspaceData(user)}
             notify={notify}
           />
         );
       case 'coord_missing':
-        return (
-          <CoordinatorMissingDocsView
-            students={students}
-            theme={theme}
-            Card={Card}
-            notify={notify}
-          />
-        );
+        return <CoordinatorMissingDocsView students={students} notify={notify} />;
       case 'admin_coordinators':
-        return <AdminCoordinatorsView theme={theme} Card={Card} notify={notify} />;
+        return <AdminCoordinatorsView notify={notify} />;
       case 'admin_forgot':
-        return <AdminForgotRequestsView theme={theme} Card={Card} notify={notify} />;
+        return <AdminForgotRequestsView notify={notify} />;
       case 'admin_settings':
-        return <AdminSettingsArchivesView theme={theme} Card={Card} notify={notify} />;
+        return <AdminSettingsArchivesView notify={notify} />;
       case 'dashboard':
         return mySubmission ? (
           <StudentDashboardView
             student={mySubmission}
             totalStudents={students.length}
             notifications={notifications}
-            theme={theme}
-            Card={Card}
             setActiveTab={setActiveTab}
           />
         ) : null;
@@ -817,20 +734,16 @@ function PlacementMetricsApp() {
         return mySubmission ? (
           <StudentProfileView
             student={mySubmission}
-            theme={theme}
-            Card={Card}
             onUpdated={() => loadWorkspaceData(user)}
             notify={notify}
           />
         ) : null;
       case 'coding':
-        return mySubmission ? <StudentCodingView student={mySubmission} theme={theme} Card={Card} /> : null;
+        return mySubmission ? <StudentCodingView student={mySubmission} /> : null;
       case 'projects':
         return mySubmission ? (
           <StudentProjectsView
             student={mySubmission}
-            theme={theme}
-            Card={Card}
             onUpdated={() => loadWorkspaceData(user)}
             notify={notify}
           />
@@ -839,99 +752,28 @@ function PlacementMetricsApp() {
         return mySubmission ? (
           <StudentDocumentsView
             student={mySubmission}
-            theme={theme}
-            Card={Card}
             onUpdated={() => loadWorkspaceData(user)}
             notify={notify}
           />
         ) : null;
       case 'rubric':
-        return <RubricRulesView theme={theme} Card={Card} />;
+        return <RubricRulesView />;
       case 'notifications':
         return (
           <NotificationsView
             notifications={notifications}
-            theme={theme}
-            Card={Card}
             onUpdated={() => loadWorkspaceData(user)}
             notify={notify}
           />
-        );
-      case 'themes':
-        return (
-          <div className="space-y-6">
-            <div>
-              <h1 className="text-xl font-medium tracking-tight">Appearance</h1>
-              <p className={`text-xs mt-1 ${theme.textMuted}`}>Choose a neutral ramp for the workspace</p>
-            </div>
-            <div className="grid sm:grid-cols-3 gap-4">
-              {Object.values(THEMES).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => {
-                    setThemeId(t.id);
-                    notify(`Switched to ${t.name} theme.`);
-                  }}
-                  className={`p-5 text-left border ${theme.cardRadius} ${theme.surface} ui-transition ${
-                    themeId === t.id ? 'ring-2 ring-blue-600/30 border-blue-600' : theme.border
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <span className={`text-xs font-medium ${theme.textMuted}`}>{t.category}</span>
-                    {themeId === t.id && <Check className={`w-4 h-4 ${theme.accentText}`} strokeWidth={1.5} />}
-                  </div>
-                  <div className="flex gap-2 mb-4">
-                    {t.swatches.map((hex: string, i: number) => (
-                      <span key={i} className="w-5 h-5 rounded border border-black/10" style={{ backgroundColor: hex }} />
-                    ))}
-                  </div>
-                  <div className="text-sm font-medium">{t.name}</div>
-                  <div className={`text-xs mt-1 ${theme.textMuted}`}>{t.subtitle}</div>
-                </button>
-              ))}
-            </div>
-          </div>
         );
       case 'about':
         return (
           <div className="space-y-6">
             <div>
-              <h1 className="text-xl font-medium tracking-tight">About Placement Metrics</h1>
-              <p className={`text-xs mt-1 ${theme.textMuted}`}>SRM Institute of Science and Technology · Section AD2</p>
+              <h1 className="text-2xl font-medium tracking-tight">About Placement Metrics</h1>
+              <p className="text-xs mt-1 text-[var(--text-muted)]">SRM Institute of Science and Technology · Section AD2</p>
             </div>
-            <Card theme={theme} className="p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-              <img
-                src={FACULTY_MENTOR.photo}
-                alt={FACULTY_MENTOR.name}
-                className={`w-24 h-24 object-cover border ${theme.border} ${theme.radius} shrink-0`}
-              />
-              <div className="space-y-1.5 text-xs">
-                <div className={`font-medium ${theme.accentText}`}>Faculty Mentor</div>
-                <div className="text-base font-medium">{FACULTY_MENTOR.name}</div>
-                <div className={`font-mono ${theme.textMuted}`}>
-                  Faculty ID: {FACULTY_MENTOR.facultyId} · Department: {FACULTY_MENTOR.department} · FA Class: {FACULTY_MENTOR.faClass}
-                </div>
-                <div className={theme.textSecondary}>
-                  Mail: <a href={`mailto:${FACULTY_MENTOR.email}`} className={`${theme.accentText} hover:underline`}>{FACULTY_MENTOR.email}</a> · Mobile: <span className="font-mono tabular-nums">{FACULTY_MENTOR.mobile}</span>
-                </div>
-              </div>
-            </Card>
-            <div className="grid sm:grid-cols-3 gap-4">
-              {DEVELOPERS.map((dev) => (
-                <Card key={dev.name} theme={theme} className="p-5 space-y-3">
-                  <div className={`w-10 h-10 ${theme.radius} border ${theme.border} ${theme.subtle} font-mono font-medium text-xs flex items-center justify-center`}>
-                    {dev.initials}
-                  </div>
-                  <div>
-                    <div className="text-sm font-medium">{dev.name}</div>
-                    <div className={`text-xs ${theme.accentText} font-medium`}>{dev.role}</div>
-                    <div className={`text-xs font-mono mt-0.5 ${theme.textMuted}`}>{dev.group}</div>
-                  </div>
-                  <p className={`text-xs leading-relaxed ${theme.textSecondary}`}>{dev.bio}</p>
-                </Card>
-              ))}
-            </div>
+            <FacultyAndTeamSection />
           </div>
         );
       default:
@@ -940,17 +782,17 @@ function PlacementMetricsApp() {
   };
 
   return (
-    <div className={`min-h-screen flex relative ${theme.canvas} ${theme.textPrimary}`}>
+    <div className="min-h-screen flex relative">
       {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-black/40 z-30 lg:hidden" />}
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-64 border-r ${theme.border} ${theme.surface} flex flex-col justify-between transition-transform duration-150 ${
+        className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-64 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col justify-between transition-transform duration-150 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         <div className="p-4 overflow-y-auto">
-          <div className="flex items-center justify-between pb-4 mb-4 border-b border-inherit">
-            <BrandLogo theme={theme} subLabel={user.registerNumber || roleLabel} />
+          <div className="flex items-center justify-between pb-4 mb-4 border-b border-[var(--border-subtle)]">
+            <BrandLogo subLabel={user.registerNumber || roleLabel} />
             <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden">
               <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
@@ -967,8 +809,10 @@ function PlacementMetricsApp() {
                     setActiveTab(item.id);
                     setSidebarOpen(false);
                   }}
-                  className={`w-full h-9 flex items-center justify-between px-3 text-sm font-medium border ${theme.radius} ui-transition ${
-                    active ? theme.activeNav : `border-transparent ${theme.textSecondary} ${theme.hoverRow}`
+                  className={`w-full h-9 flex items-center justify-between px-3 text-sm font-medium rounded-lg ui-transition ${
+                    active
+                      ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)]'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
                   }`}
                 >
                   <span className="flex items-center gap-3">
@@ -976,7 +820,7 @@ function PlacementMetricsApp() {
                     {item.label}
                   </span>
                   {item.badge && item.badge > 0 ? (
-                    <span className={`text-xs font-mono tabular-nums ${theme.accentText}`}>{item.badge}</span>
+                    <span className="text-xs font-mono tabular-nums text-[var(--accent-text)]">{item.badge}</span>
                   ) : null}
                 </button>
               );
@@ -984,23 +828,25 @@ function PlacementMetricsApp() {
           </nav>
         </div>
 
-        <div className={`p-4 border-t ${theme.border} space-y-1`}>
+        <div className="p-4 border-t border-[var(--border-subtle)] space-y-1">
           <button
             type="button"
             onClick={() => {
               setActiveTab('about');
               setSidebarOpen(false);
             }}
-            className={`w-full h-9 flex items-center gap-3 px-3 text-sm font-medium border ${theme.radius} ui-transition ${
-              activeTab === 'about' ? theme.activeNav : `border-transparent ${theme.textSecondary} ${theme.hoverRow}`
+            className={`w-full h-9 flex items-center gap-3 px-3 text-sm font-medium rounded-lg ui-transition ${
+              activeTab === 'about'
+                ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)]'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
-            <Info className="w-4 h-4" strokeWidth={1.5} /> About Placement Metrics
+            <Info className="w-4 h-4" strokeWidth={1.5} /> About & Team
           </button>
           <button
             type="button"
             onClick={handleSignOut}
-            className={`w-full h-9 flex items-center gap-3 px-3 text-sm font-medium border border-transparent ${theme.radius} ui-transition ${theme.textMuted} ${theme.hoverRow}`}
+            className="w-full h-9 flex items-center gap-3 px-3 text-sm font-medium rounded-lg ui-transition text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
           >
             <LogOut className="w-4 h-4" strokeWidth={1.5} /> Sign out
           </button>
@@ -1008,42 +854,40 @@ function PlacementMetricsApp() {
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
-        <header className={`sticky top-0 z-20 h-14 border-b ${theme.border} ${theme.surface} px-6 flex items-center justify-between gap-4`}>
+        <header className="sticky top-0 z-20 h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <button type="button" onClick={() => setSidebarOpen(true)} className={`lg:hidden p-2 border ${theme.border} ${theme.radius}`}>
+            <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden pm-btn-secondary h-8 w-8 flex items-center justify-center">
               <Menu className="w-4 h-4" strokeWidth={1.5} />
             </button>
             <div className="flex items-center gap-2 text-xs truncate">
-              <span className={`font-medium ${theme.accentText}`}>{roleLabel}</span>
-              <ChevronRight className={`w-4 h-4 ${theme.textMuted}`} strokeWidth={1.5} />
+              <span className="font-medium text-[var(--accent-text)]">{roleLabel}</span>
+              <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.5} />
               <span className="font-medium truncate">{activeNavLabel}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className={`hidden sm:inline-flex items-center gap-2 h-8 px-3 text-xs font-medium border ${theme.border} ${theme.subtle} ${theme.radius} ${theme.textSecondary}`}>
+          <div className="flex items-center gap-2.5">
+            <span className="hidden sm:inline-flex items-center gap-2 h-8 px-3 text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-subtle)] rounded-lg text-[var(--text-secondary)]">
               <Lock className="w-3.5 h-3.5" strokeWidth={1.5} /> {user.fullName}
             </span>
 
-            <select
-              aria-label="Theme Selector"
-              value={themeId}
-              onChange={(e) => setThemeId(e.target.value)}
-              className={`h-8 text-xs font-medium px-3 border ${theme.border} ${theme.surface} ${theme.radius} ui-transition focus:outline-none`}
+            <button
+              type="button"
+              onClick={() => setThemeMode(themeMode === 'light' ? 'dark' : 'light')}
+              aria-label="Toggle color theme"
+              className="pm-btn-secondary h-8 w-8 flex items-center justify-center"
             >
-              {Object.values(THEMES).map((t) => (
-                <option key={t.id} value={t.id}>{t.name}</option>
-              ))}
-            </select>
+              {themeMode === 'light' ? <Moon className="w-4 h-4" strokeWidth={1.5} /> : <Sun className="w-4 h-4" strokeWidth={1.5} />}
+            </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('notifications')}
               aria-label="Notifications"
-              className={`relative h-8 w-8 flex items-center justify-center border ${theme.border} ${theme.subtle} ${theme.radius} ui-transition`}
+              className="relative pm-btn-secondary h-8 w-8 flex items-center justify-center"
             >
               <Bell className="w-4 h-4" strokeWidth={1.5} />
-              {unreadCount > 0 && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-blue-600" />}
+              {unreadCount > 0 && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />}
             </button>
           </div>
         </header>
@@ -1057,8 +901,6 @@ function PlacementMetricsApp() {
         <StudentDetailModal
           student={selectedStudentDetail}
           user={user}
-          theme={theme}
-          Card={Card}
           onClose={() => setSelectedStudentDetail(null)}
           onRefresh={refreshAfterDetailUpdate}
           notify={notify}
@@ -1066,7 +908,7 @@ function PlacementMetricsApp() {
       )}
 
       {toast && (
-        <div className="fixed bottom-4 right-4 z-50 px-4 py-2.5 text-xs font-medium bg-[#111827] text-white border border-white/15 rounded-lg flex items-center gap-2">
+        <div className="fixed bottom-4 right-4 z-50 px-4 py-2.5 text-xs font-medium bg-[#0f172a] text-white border border-white/15 rounded-lg flex items-center gap-2 shadow-lg">
           <CheckCircle2 className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
           {toast}
         </div>
