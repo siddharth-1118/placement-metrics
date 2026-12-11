@@ -13,22 +13,20 @@ export function SurfaceCard({
 }
 
 export function StatusPill({ status }: { status?: string }) {
-  const map: Record<string, { label: string; dot: string; bg: string }> = {
-    VERIFIED: { label: 'Verified', dot: 'bg-emerald-600', bg: 'border-emerald-600/25 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400' },
-    Verified: { label: 'Verified', dot: 'bg-emerald-600', bg: 'border-emerald-600/25 bg-emerald-600/10 text-emerald-700 dark:text-emerald-400' },
-    PENDING: { label: 'Pending', dot: 'bg-amber-600', bg: 'border-amber-600/25 bg-amber-600/10 text-amber-700 dark:text-amber-400' },
-    Pending: { label: 'Pending', dot: 'bg-amber-600', bg: 'border-amber-600/25 bg-amber-600/10 text-amber-700 dark:text-amber-400' },
-    REJECTED: { label: 'Rejected', dot: 'bg-red-600', bg: 'border-red-600/25 bg-red-600/10 text-red-700 dark:text-red-400' },
-    Rejected: { label: 'Rejected', dot: 'bg-red-600', bg: 'border-red-600/25 bg-red-600/10 text-red-700 dark:text-red-400' }
+  const map: Record<string, { label: string; bg: string }> = {
+    VERIFIED: { label: 'Verified', bg: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400' },
+    Verified: { label: 'Verified', bg: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400' },
+    PENDING: { label: 'Pending', bg: 'border-amber-500/30 bg-amber-500/15 text-amber-400' },
+    Pending: { label: 'Pending', bg: 'border-amber-500/30 bg-amber-500/15 text-amber-400' },
+    REJECTED: { label: 'Rejected', bg: 'border-red-500/30 bg-red-500/15 text-red-400' },
+    Rejected: { label: 'Rejected', bg: 'border-red-500/30 bg-red-500/15 text-red-400' }
   };
   const info = (status && map[status]) || {
     label: status || 'Unknown',
-    dot: 'bg-slate-400',
     bg: 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
   };
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-medium border rounded-md ${info.bg}`}>
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${info.dot}`} />
+    <span className={`inline-flex items-center px-2 py-0.5 text-[11px] font-medium border rounded ${info.bg}`}>
       {info.label}
     </span>
   );
@@ -46,16 +44,16 @@ export function StatTile({
   accent?: boolean;
 }) {
   return (
-    <div className="pm-card p-5 flex flex-col justify-between">
+    <div className="pm-card p-4 flex flex-col justify-between">
       <div className="text-xs font-medium text-[var(--text-muted)]">{label}</div>
       <div
-        className={`text-3xl font-medium font-mono tabular-nums mt-2 leading-none ${
+        className={`text-2xl font-semibold font-mono tabular-nums mt-1.5 leading-none ${
           accent ? 'text-[var(--accent-text)]' : 'text-[var(--text-primary)]'
         }`}
       >
         {value}
       </div>
-      <div className="text-xs text-[var(--text-muted)] mt-2.5">{meta}</div>
+      <div className="text-[11px] text-[var(--text-muted)] mt-2">{meta}</div>
     </div>
   );
 }
@@ -83,8 +81,8 @@ export function ScoreProgressRing({ score, size = 76 }: { score: number; size?: 
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center font-mono tabular-nums">
-        <span className="text-sm font-semibold leading-none text-[var(--text-primary)]">{clamped.toFixed(0)}</span>
-        <span className="text-[11px] text-[var(--text-muted)] mt-0.5">/100</span>
+        <span className="text-base font-semibold leading-none text-[var(--text-primary)]">{clamped.toFixed(0)}</span>
+        <span className="text-[10px] text-[var(--text-muted)] mt-0.5">out of 100</span>
       </div>
     </div>
   );
@@ -102,8 +100,8 @@ export function SectionTitle({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-medium tracking-tight text-[var(--text-primary)]">{title}</h1>
-        {subtitle && <p className="text-xs text-[var(--text-muted)] mt-1">{subtitle}</p>}
+        <h1 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">{title}</h1>
+        {subtitle && <p className="text-xs text-[var(--text-muted)] mt-0.5">{subtitle}</p>}
       </div>
       {right && <div className="flex flex-wrap items-center gap-2 shrink-0">{right}</div>}
     </div>

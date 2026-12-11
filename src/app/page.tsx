@@ -4,8 +4,8 @@ import React, { useState, useEffect, Component } from 'react';
 import {
   LayoutDashboard, User, Briefcase, FileText, Bell,
   Settings, LogOut, Menu, X, Mail, Shield, Users, Info,
-  Eye, EyeOff, FileCheck, ChevronRight, Lock, KeyRound, Code2,
-  CheckCircle2, Sun, Moon
+  Eye, EyeOff, FileCheck, KeyRound, Code2,
+  CheckCircle2, Sun, Moon, Search
 } from 'lucide-react';
 import { api } from '@/lib/api-client';
 import { SurfaceCard } from '@/components/ui/Primitives';
@@ -106,17 +106,13 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
 
 function BrandLogo({ subLabel = 'II Year · Section AD2' }: { subLabel?: string }) {
   return (
-    <div className="flex items-center gap-3 select-none">
-      <div className="w-9 h-9 rounded-lg flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-        <svg viewBox="0 0 20 20" className="w-4 h-4" fill="none" aria-hidden="true">
-          <rect x="2.5" y="11" width="3.5" height="6.5" rx="0.75" fill="var(--text-muted)" />
-          <rect x="8.25" y="7" width="3.5" height="10.5" rx="0.75" fill="var(--text-secondary)" />
-          <rect x="14" y="2.5" width="3.5" height="15" rx="0.75" fill="var(--accent)" />
-        </svg>
+    <div className="flex items-center gap-2.5 select-none">
+      <div className="w-8 h-8 rounded-lg flex items-center justify-center border border-emerald-500/30 bg-[var(--accent-subtle)] text-[var(--accent-text)] font-mono font-bold text-xs">
+        PM
       </div>
       <div className="leading-tight">
         <div className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">Placement Metrics</div>
-        <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5">{subLabel}</div>
+        <div className="text-[11px] font-mono text-[var(--text-muted)]">{subLabel}</div>
       </div>
     </div>
   );
@@ -124,79 +120,79 @@ function BrandLogo({ subLabel = 'II Year · Section AD2' }: { subLabel?: string 
 
 function FacultyAndTeamSection() {
   return (
-    <div className="space-y-4">
-      <SurfaceCard className="p-5 flex flex-col sm:flex-row items-start sm:items-center gap-5">
-        <img
-          src={FACULTY_MENTOR.photo}
-          alt={FACULTY_MENTOR.name}
-          className="w-20 h-20 object-cover rounded-xl border border-[var(--border-subtle)] shrink-0"
-        />
-        <div className="space-y-1 text-xs">
-          <div className="font-medium text-[var(--accent-text)]">Faculty Mentor</div>
-          <div className="text-base font-medium text-[var(--text-primary)]">{FACULTY_MENTOR.name}</div>
-          <div className="font-mono text-[var(--text-muted)]">
-            Faculty ID: {FACULTY_MENTOR.facultyId} · Dept: {FACULTY_MENTOR.department} · FA Class: {FACULTY_MENTOR.faClass}
+    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <SurfaceCard className="p-4 flex flex-col justify-between space-y-3">
+        <div>
+          <img
+            src={FACULTY_MENTOR.photo}
+            alt={FACULTY_MENTOR.name}
+            className="w-12 h-12 object-cover rounded-lg border border-[var(--border-subtle)] mb-3"
+          />
+          <div className="text-[11px] font-medium text-[var(--accent-text)]">Faculty mentor</div>
+          <div className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">{FACULTY_MENTOR.name}</div>
+          <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+            {FACULTY_MENTOR.department} · FA Class {FACULTY_MENTOR.faClass}
           </div>
-          <div className="text-[var(--text-secondary)]">
-            Mail:{' '}
-            <a href={`mailto:${FACULTY_MENTOR.email}`} className="text-[var(--accent-text)] hover:underline">
-              {FACULTY_MENTOR.email}
-            </a>{' '}
-            · Mobile: <span className="font-mono tabular-nums">{FACULTY_MENTOR.mobile}</span>
+          <div className="mt-3 space-y-1.5 text-[11px] border-t border-[var(--border-subtle)] pt-3">
+            <div>
+              <span className="text-[var(--text-muted)] block">Faculty ID</span>
+              <span className="font-mono text-[var(--text-primary)]">{FACULTY_MENTOR.facultyId}</span>
+            </div>
+            <div>
+              <span className="text-[var(--text-muted)] block">Email</span>
+              <a href={`mailto:${FACULTY_MENTOR.email}`} className="text-[var(--accent-text)] hover:underline break-all">
+                {FACULTY_MENTOR.email}
+              </a>
+            </div>
+            <div>
+              <span className="text-[var(--text-muted)] block">Phone</span>
+              <span className="font-mono tabular-nums text-[var(--text-primary)]">{FACULTY_MENTOR.mobile}</span>
+            </div>
           </div>
         </div>
       </SurfaceCard>
 
-      <div className="grid sm:grid-cols-3 gap-4">
-        {DEVELOPERS.map((dev: any) => (
-          <SurfaceCard key={dev.name} className="p-5 flex flex-col justify-between space-y-3">
-            <div>
-              {dev.photo ? (
-                <img
-                  src={dev.photo}
-                  alt={dev.name}
-                  className="w-12 h-12 object-cover rounded-lg border border-[var(--border-subtle)] mb-3"
-                />
-              ) : (
-                <div className="w-12 h-12 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-mono font-medium text-xs flex items-center justify-center mb-3">
-                  {dev.initials}
-                </div>
-              )}
-              <div className="text-sm font-medium text-[var(--text-primary)]">{dev.name}</div>
-              <div className="text-xs font-medium text-[var(--accent-text)] mt-0.5">{dev.role}</div>
-              <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5">
-                {dev.group}{dev.regNo ? ` · ${dev.regNo}` : ''}
+      {DEVELOPERS.map((dev: any) => (
+        <SurfaceCard key={dev.name} className="p-4 flex flex-col justify-between space-y-3">
+          <div>
+            {dev.photo ? (
+              <img
+                src={dev.photo}
+                alt={dev.name}
+                className="w-12 h-12 object-cover rounded-lg border border-[var(--border-subtle)] mb-3"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-mono font-semibold text-xs flex items-center justify-center mb-3 text-[var(--accent-text)]">
+                {dev.initials}
               </div>
-              {dev.email && (
-                <a
-                  href={`mailto:${dev.email}`}
-                  className="block text-xs text-[var(--text-secondary)] hover:underline mt-0.5"
-                >
-                  {dev.email}
-                </a>
-              )}
-              {dev.linkedin && (
-                <a
-                  href={dev.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block text-xs text-[var(--accent-text)] hover:underline mt-1"
-                >
-                  LinkedIn Profile
-                </a>
-              )}
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)] mt-2">{dev.bio}</p>
+            )}
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{dev.name}</div>
+            <div className="text-[11px] font-medium text-[var(--accent-text)] mt-0.5">{dev.role}</div>
+            <div className="text-[11px] font-mono text-[var(--text-muted)] mt-0.5">
+              {dev.group} · {dev.regNo}
             </div>
-            <div className="flex flex-wrap gap-1.5 pt-3 border-t border-[var(--border-subtle)]">
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)] mt-2.5">{dev.bio}</p>
+          </div>
+          <div className="space-y-2.5 pt-3 border-t border-[var(--border-subtle)]">
+            <div className="flex flex-wrap gap-1">
               {dev.skills.map((s: string) => (
-                <span key={s} className="text-[11px] px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                <span key={s} className="text-[10px] px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
                   {s}
                 </span>
               ))}
             </div>
-          </SurfaceCard>
-        ))}
-      </div>
+            <div className="flex items-center gap-2 text-[11px] text-[var(--accent-text)]">
+              {dev.email && (
+                <a href={`mailto:${dev.email}`} className="hover:underline">Email</a>
+              )}
+              {dev.email && dev.linkedin && <span className="text-[var(--text-muted)]">·</span>}
+              {dev.linkedin && (
+                <a href={dev.linkedin} target="_blank" rel="noreferrer" className="hover:underline">LinkedIn</a>
+              )}
+            </div>
+          </div>
+        </SurfaceCard>
+      ))}
     </div>
   );
 }
@@ -204,9 +200,10 @@ function FacultyAndTeamSection() {
 function PlacementMetricsApp() {
   const [booting, setBooting] = useState(true);
   const [user, setUser] = useState<any>(null);
-  const [themeMode, setThemeMode] = useState<'light' | 'dark'>('light');
+  const [themeMode, setThemeMode] = useState<'dark' | 'light'>('dark');
   const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [quickSearch, setQuickSearch] = useState('');
   const [toast, setToast] = useState<string | null>(null);
 
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'forgot'>('login');
@@ -372,7 +369,7 @@ function PlacementMetricsApp() {
   }
 
   // ==========================================================================
-  // LANDING & AUTH VIEW
+  // LANDING & AUTH VIEW (Matching PDF Dark Mode Screen)
   // ==========================================================================
   if (!user) {
     return (
@@ -380,14 +377,14 @@ function PlacementMetricsApp() {
         <header className="h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] sticky top-0 z-20">
           <div className="max-w-7xl mx-auto px-6 h-full flex items-center justify-between">
             <BrandLogo />
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => setThemeMode(themeMode === 'light' ? 'dark' : 'light')}
-                aria-label="Toggle color theme"
-                className="pm-btn-secondary h-8 w-8 flex items-center justify-center"
+                onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
+                className="pm-btn-secondary h-8 px-3 text-xs inline-flex items-center gap-1.5"
               >
-                {themeMode === 'light' ? <Moon className="w-4 h-4" strokeWidth={1.5} /> : <Sun className="w-4 h-4" strokeWidth={1.5} />}
+                {themeMode === 'dark' ? <Sun className="w-3.5 h-3.5" strokeWidth={1.5} /> : <Moon className="w-3.5 h-3.5" strokeWidth={1.5} />}
+                {themeMode === 'dark' ? 'Light mode' : 'Dark mode'}
               </button>
               <button
                 type="button"
@@ -403,53 +400,50 @@ function PlacementMetricsApp() {
         <main className="max-w-7xl mx-auto w-full px-6 py-12 lg:py-16 grid lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-7 space-y-8">
             <div className="space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-md text-[var(--text-secondary)]">
-                <span className="w-2 h-2 rounded-full bg-emerald-600" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-medium border border-emerald-500/30 bg-[var(--accent-subtle)] rounded-md text-[var(--accent-text)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
                 SRM School of Computing · Section AD2 · 2026
               </div>
-              <h1 className="text-3xl sm:text-4xl font-medium tracking-tight leading-[1.12] text-[var(--text-primary)]">
-                Placement readiness and verification for Section AD2
+              <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08] text-[var(--text-primary)]">
+                Know where every student stands for placement.
               </h1>
               <p className="text-sm sm:text-base leading-relaxed max-w-xl text-[var(--text-secondary)]">
-                Track the official 100-mark placement rubric, sync live GitHub and LeetCode metrics, and verify academic proofs in one institutional portal.
+                Students submit marks, coding profiles and proofs. The portal scores them out of 100, ranks the batch and lets coordinators verify every document.
               </p>
             </div>
 
-            <SurfaceCard className="p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[var(--text-primary)]">Official AD2 100-Mark Rubric</span>
-                <span className="text-xs font-mono text-[var(--text-muted)]">11 components</span>
-              </div>
+            <div className="space-y-2.5">
+              <div className="text-xs font-medium text-[var(--text-muted)]">100-mark rubric</div>
               <div className="grid sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 rounded-lg bg-[var(--bg-subtle)]">
-                  <div className="text-[var(--text-muted)]">Academics & Coding</div>
-                  <div className="text-xl font-mono font-medium mt-1">35 <span className="text-xs text-[var(--text-muted)]">marks</span></div>
-                  <div className="text-[var(--text-muted)] mt-1">10th, 12th, CGPA, GitHub, LeetCode</div>
-                </div>
-                <div className="p-3 rounded-lg bg-[var(--bg-subtle)]">
-                  <div className="text-[var(--text-muted)]">Projects & Internships</div>
-                  <div className="text-xl font-mono font-medium mt-1">28 <span className="text-xs text-[var(--text-muted)]">marks</span></div>
-                  <div className="text-[var(--text-muted)] mt-1">Internships, FSD, UROP/SERI</div>
-                </div>
-                <div className="p-3 rounded-lg bg-[var(--bg-subtle)]">
-                  <div className="text-[var(--text-muted)]">Certs & Assessments</div>
-                  <div className="text-xl font-mono font-medium mt-1">37 <span className="text-xs text-[var(--text-muted)]">marks</span></div>
-                  <div className="text-[var(--text-muted)] mt-1">Global certs, Hackathons, SHL, IEEE</div>
-                </div>
+                <SurfaceCard className="p-4">
+                  <div className="text-2xl font-mono font-semibold text-[var(--accent-text)]">35</div>
+                  <div className="font-medium mt-1 text-[var(--text-primary)]">Academics & Coding</div>
+                </SurfaceCard>
+                <SurfaceCard className="p-4">
+                  <div className="text-2xl font-mono font-semibold text-[var(--accent-text)]">28</div>
+                  <div className="font-medium mt-1 text-[var(--text-primary)]">Projects & Internships</div>
+                </SurfaceCard>
+                <SurfaceCard className="p-4">
+                  <div className="text-2xl font-mono font-semibold text-[var(--accent-text)]">37</div>
+                  <div className="font-medium mt-1 text-[var(--text-primary)]">Certs & Assessments</div>
+                </SurfaceCard>
               </div>
-            </SurfaceCard>
+            </div>
 
-            <div className="grid sm:grid-cols-3 gap-4 text-xs">
-              {[
-                { title: 'Student Portal', desc: 'Personal score breakdown, live GitHub & LeetCode stats, and document uploads' },
-                { title: 'Coordinator Desk', desc: 'Verification queue, rubric scoring, reminder emails, and XLSX exports' },
-                { title: 'Governance Console', desc: 'Section-scoped coordinator roles, reset approvals, and backups' }
-              ].map((item) => (
-                <div key={item.title} className="space-y-1">
-                  <div className="font-medium text-sm text-[var(--text-primary)]">{item.title}</div>
-                  <div className="text-[var(--text-muted)] leading-relaxed">{item.desc}</div>
-                </div>
-              ))}
+            <div className="space-y-2.5">
+              <div className="text-xs font-medium text-[var(--text-muted)]">Three portals</div>
+              <div className="grid sm:grid-cols-3 gap-4 text-xs">
+                {[
+                  { title: 'Student Portal', desc: 'Score, rank, profile and proofs.' },
+                  { title: 'Coordinator Desk', desc: 'Review students, verify documents, export.' },
+                  { title: 'Governance Console', desc: 'Coordinators, resets, locks and backups.' }
+                ].map((item) => (
+                  <div key={item.title} className="space-y-1">
+                    <div className="font-semibold text-sm text-[var(--text-primary)]">{item.title}</div>
+                    <div className="text-[var(--text-muted)] leading-relaxed">{item.desc}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -476,24 +470,24 @@ function PlacementMetricsApp() {
             </div>
 
             <div className="mb-5">
-              <h2 className="text-base font-medium tracking-tight">
+              <h2 className="text-base font-semibold tracking-tight">
                 {authMode === 'login'
-                  ? 'Sign in to your portal'
+                  ? 'Welcome back'
                   : authMode === 'register'
                   ? 'First-time student registration'
                   : 'Request password reset'}
               </h2>
               <p className="text-xs mt-1 text-[var(--text-muted)]">
                 {authMode === 'login'
-                  ? 'Use your registered @srmist.edu.in email and password'
+                  ? 'Sign in with your @srmist.edu.in email.'
                   : authMode === 'register'
-                  ? 'Submit your academic details and create your password'
-                  : 'Submit a reset request for coordinator approval'}
+                  ? 'Submit your academic details and create your password.'
+                  : 'Submit a reset request for coordinator approval.'}
               </p>
             </div>
 
             {authError && (
-              <div className="mb-4 px-3 py-2.5 text-xs border border-red-500/35 bg-red-500/10 text-red-700 dark:text-red-400 rounded-lg">
+              <div className="mb-4 px-3 py-2.5 text-xs border border-red-500/35 bg-red-500/10 text-red-400 rounded-lg">
                 {authError}
               </div>
             )}
@@ -501,7 +495,7 @@ function PlacementMetricsApp() {
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium mb-1.5 text-[var(--text-secondary)]">
-                  College email (@srmist.edu.in)
+                  Student email
                 </label>
                 <input
                   type="email"
@@ -616,15 +610,16 @@ function PlacementMetricsApp() {
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="pm-input w-full h-10 px-3 pr-10 text-sm"
+                      className="pm-input w-full h-10 px-3 pr-14 text-sm"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-3 text-[var(--text-muted)]"
+                      className="absolute right-3 top-2.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-1"
                     >
-                      {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.5} /> : <Eye className="w-4 h-4" strokeWidth={1.5} />}
+                      {showPassword ? <EyeOff className="w-3.5 h-3.5" strokeWidth={1.5} /> : <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />}
+                      {showPassword ? 'Hide' : 'Show'}
                     </button>
                   </div>
                 </div>
@@ -640,6 +635,10 @@ function PlacementMetricsApp() {
                   : 'Submit reset request'}
               </button>
             </form>
+
+            <p className="mt-4 pt-3 border-t border-[var(--border-subtle)] text-[11px] leading-relaxed text-[var(--text-muted)]">
+              Waiting on a reset? Your coordinator approves the request in the Governance Console, then you can claim a new password.
+            </p>
           </SurfaceCard>
         </main>
 
@@ -654,20 +653,20 @@ function PlacementMetricsApp() {
         </footer>
 
         {showWelcomeAbout && (
-          <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-4">
-            <SurfaceCard className="max-w-3xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-6">
+          <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-4">
+            <SurfaceCard className="max-w-5xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-5">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
                 <div>
-                  <h3 className="text-base font-medium">About Placement Metrics</h3>
-                  <p className="text-xs text-[var(--text-muted)]">SRM School of Computing · Section AD2</p>
+                  <h3 className="text-base font-semibold">About & Team</h3>
+                  <p className="text-xs text-[var(--text-muted)]">The people behind Placement Metrics, II Year · Section AD2</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowWelcomeAbout(false)}
                   aria-label="Close about modal"
-                  className="pm-btn-secondary h-8 w-8 flex items-center justify-center"
+                  className="pm-btn-secondary h-8 px-3 text-xs"
                 >
-                  <X className="w-4 h-4" strokeWidth={1.5} />
+                  Close
                 </button>
               </div>
               <FacultyAndTeamSection />
@@ -676,8 +675,8 @@ function PlacementMetricsApp() {
         )}
 
         {toast && (
-          <div className="fixed bottom-4 right-4 z-50 px-4 py-2.5 text-xs font-medium bg-[#0f172a] text-white border border-white/15 rounded-lg flex items-center gap-2 shadow-lg">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+          <div className="fixed bottom-4 right-4 z-50 px-4 py-2.5 text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-strong)] rounded-lg flex items-center gap-2 shadow-lg">
+            <CheckCircle2 className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.5} />
             {toast}
           </div>
         )}
@@ -686,7 +685,7 @@ function PlacementMetricsApp() {
   }
 
   // ==========================================================================
-  // AUTHENTICATED SHELL
+  // AUTHENTICATED SHELL (Matching PDF Sidebar + Top Bar)
   // ==========================================================================
   const isEvaluator = user.isSuperAdmin || user.canViewSubmissions || user.evaluatorAssigned;
   const unreadCount = notifications.filter((n) => !n.readAt).length;
@@ -704,7 +703,7 @@ function PlacementMetricsApp() {
       ? [
           { id: 'admin_coordinators', label: 'Coordinators', icon: Shield },
           { id: 'admin_forgot', label: 'Password Resets', icon: KeyRound },
-          { id: 'admin_settings', label: 'Governance & Backups', icon: Settings }
+          { id: 'admin_settings', label: 'Backups & Locks', icon: Settings }
         ]
       : []),
     ...(mySubmission
@@ -721,7 +720,16 @@ function PlacementMetricsApp() {
   ];
 
   const roleLabel = user.isSuperAdmin ? 'Super Admin' : isEvaluator ? 'Coordinator' : 'Student';
-  const activeNavLabel = activeTab === 'about' ? 'About & Team' : navItems.find((n) => n.id === activeTab)?.label || 'Overview';
+  const initials = (user.fullName || 'PM')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w: string) => w[0].toUpperCase())
+    .join('');
+
+  const filteredNav = quickSearch.trim()
+    ? navItems.filter((n) => n.label.toLowerCase().includes(quickSearch.toLowerCase()))
+    : navItems;
 
   const renderPage = () => {
     switch (activeTab) {
@@ -806,10 +814,10 @@ function PlacementMetricsApp() {
         );
       case 'about':
         return (
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div>
-              <h1 className="text-2xl font-medium tracking-tight">About Placement Metrics</h1>
-              <p className="text-xs mt-1 text-[var(--text-muted)]">SRM Institute of Science and Technology · Section AD2</p>
+              <h1 className="text-xl font-semibold tracking-tight">About & Team</h1>
+              <p className="text-xs mt-0.5 text-[var(--text-muted)]">The people behind Placement Metrics, II Year · Section AD2</p>
             </div>
             <FacultyAndTeamSection />
           </div>
@@ -821,22 +829,22 @@ function PlacementMetricsApp() {
 
   return (
     <div className="min-h-screen flex relative">
-      {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-black/40 z-30 lg:hidden" />}
+      {sidebarOpen && <div onClick={() => setSidebarOpen(false)} className="fixed inset-0 bg-black/50 z-30 lg:hidden" />}
 
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-64 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col justify-between transition-transform duration-150 ${
+        className={`fixed lg:sticky top-0 left-0 z-40 h-screen w-60 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] flex flex-col justify-between transition-transform duration-150 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="p-4 overflow-y-auto">
-          <div className="flex items-center justify-between pb-4 mb-4 border-b border-[var(--border-subtle)]">
-            <BrandLogo subLabel={user.registerNumber || roleLabel} />
+        <div className="p-3.5 overflow-y-auto">
+          <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-[var(--border-subtle)]">
+            <BrandLogo subLabel="II Year · AD2" />
             <button type="button" onClick={() => setSidebarOpen(false)} className="lg:hidden">
               <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
-          <nav className="space-y-1">
-            {navItems.map((item) => {
+          <nav className="space-y-0.5">
+            {filteredNav.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
               return (
@@ -847,18 +855,18 @@ function PlacementMetricsApp() {
                     setActiveTab(item.id);
                     setSidebarOpen(false);
                   }}
-                  className={`w-full h-9 flex items-center justify-between px-3 text-sm font-medium rounded-lg ui-transition ${
+                  className={`w-full h-9 flex items-center justify-between px-3 text-xs font-medium rounded-lg ui-transition ${
                     active
-                      ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)]'
-                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
+                      ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)] border border-emerald-500/25'
+                      : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] border border-transparent'
                   }`}
                 >
-                  <span className="flex items-center gap-3">
+                  <span className="flex items-center gap-2.5">
                     <Icon className="w-4 h-4" strokeWidth={1.5} />
                     {item.label}
                   </span>
                   {item.badge && item.badge > 0 ? (
-                    <span className="text-xs font-mono tabular-nums text-[var(--accent-text)]">{item.badge}</span>
+                    <span className="text-[11px] font-mono tabular-nums text-[var(--accent-text)]">{item.badge}</span>
                   ) : null}
                 </button>
               );
@@ -866,28 +874,42 @@ function PlacementMetricsApp() {
           </nav>
         </div>
 
-        <div className="p-4 border-t border-[var(--border-subtle)] space-y-1">
+        <div className="p-3.5 border-t border-[var(--border-subtle)] space-y-2">
           <button
             type="button"
             onClick={() => {
               setActiveTab('about');
               setSidebarOpen(false);
             }}
-            className={`w-full h-9 flex items-center gap-3 px-3 text-sm font-medium rounded-lg ui-transition ${
+            className={`w-full h-8 flex items-center gap-2.5 px-3 text-xs font-medium rounded-lg ui-transition ${
               activeTab === 'about'
                 ? 'bg-[var(--accent-subtle)] text-[var(--accent-text)]'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
-            <Info className="w-4 h-4" strokeWidth={1.5} /> About & Team
+            <Info className="w-3.5 h-3.5" strokeWidth={1.5} /> About & Team
           </button>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="w-full h-9 flex items-center gap-3 px-3 text-sm font-medium rounded-lg ui-transition text-[var(--text-muted)] hover:bg-[var(--bg-subtle)]"
-          >
-            <LogOut className="w-4 h-4" strokeWidth={1.5} /> Sign out
-          </button>
+
+          <div className="p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7 h-7 rounded-md bg-[var(--accent-subtle)] text-[var(--accent-text)] font-mono font-semibold text-[11px] flex items-center justify-center shrink-0">
+                {initials}
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-medium truncate">{user.fullName}</div>
+                <div className="text-[10px] font-mono text-[var(--text-muted)] truncate">{user.registerNumber || roleLabel}</div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              title="Sign out"
+              aria-label="Sign out"
+              className="p-1.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+            >
+              <LogOut className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -897,25 +919,31 @@ function PlacementMetricsApp() {
             <button type="button" onClick={() => setSidebarOpen(true)} className="lg:hidden pm-btn-secondary h-8 w-8 flex items-center justify-center">
               <Menu className="w-4 h-4" strokeWidth={1.5} />
             </button>
-            <div className="flex items-center gap-2 text-xs truncate">
+            <div className="text-xs text-[var(--text-muted)] truncate">
               <span className="font-medium text-[var(--accent-text)]">{roleLabel}</span>
-              <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.5} />
-              <span className="font-medium truncate">{activeNavLabel}</span>
+              <span className="mx-1.5">·</span>
+              <span>II Year · Section AD2</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <span className="hidden sm:inline-flex items-center gap-2 h-8 px-3 text-xs font-medium border border-[var(--border-subtle)] bg-[var(--bg-subtle)] rounded-lg text-[var(--text-secondary)]">
-              <Lock className="w-3.5 h-3.5" strokeWidth={1.5} /> {user.fullName}
-            </span>
+          <div className="flex items-center gap-2">
+            <div className="hidden md:flex items-center gap-2 pm-input h-8 px-2.5 w-48">
+              <Search className="w-3.5 h-3.5 text-[var(--text-muted)]" strokeWidth={1.5} />
+              <input
+                value={quickSearch}
+                onChange={(e) => setQuickSearch(e.target.value)}
+                placeholder="Search pages"
+                className="bg-transparent text-xs w-full focus:outline-none"
+              />
+            </div>
 
             <button
               type="button"
-              onClick={() => setThemeMode(themeMode === 'light' ? 'dark' : 'light')}
+              onClick={() => setThemeMode(themeMode === 'dark' ? 'light' : 'dark')}
               aria-label="Toggle color theme"
               className="pm-btn-secondary h-8 w-8 flex items-center justify-center"
             >
-              {themeMode === 'light' ? <Moon className="w-4 h-4" strokeWidth={1.5} /> : <Sun className="w-4 h-4" strokeWidth={1.5} />}
+              {themeMode === 'dark' ? <Sun className="w-3.5 h-3.5" strokeWidth={1.5} /> : <Moon className="w-3.5 h-3.5" strokeWidth={1.5} />}
             </button>
 
             <button
@@ -924,7 +952,7 @@ function PlacementMetricsApp() {
               aria-label="Notifications"
               className="relative pm-btn-secondary h-8 w-8 flex items-center justify-center"
             >
-              <Bell className="w-4 h-4" strokeWidth={1.5} />
+              <Bell className="w-3.5 h-3.5" strokeWidth={1.5} />
               {unreadCount > 0 && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />}
             </button>
           </div>
@@ -946,8 +974,8 @@ function PlacementMetricsApp() {
       )}
 
       {toast && (
-        <div className="fixed bottom-4 right-4 z-50 px-4 py-2.5 text-xs font-medium bg-[#0f172a] text-white border border-white/15 rounded-lg flex items-center gap-2 shadow-lg">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" strokeWidth={1.5} />
+        <div className="fixed bottom-4 right-4 z-50 px-4 py-2.5 text-xs font-medium bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-strong)] rounded-lg flex items-center gap-2 shadow-lg">
+          <CheckCircle2 className="w-4 h-4 text-[var(--accent-text)]" strokeWidth={1.5} />
           {toast}
         </div>
       )}

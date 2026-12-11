@@ -2,8 +2,8 @@
 
 import React, { useState } from 'react';
 import {
-  ArrowUpRight, AlertCircle, Upload, Plus, Trash2,
-  ExternalLink, FileText, Lock, KeyRound
+  AlertCircle, Upload, Plus, Trash2,
+  ExternalLink, Lock, KeyRound
 } from 'lucide-react';
 import {
   api, SCORE_RUBRIC, DOC_CATEGORIES, LINK_CATEGORIES,
@@ -25,8 +25,8 @@ export function StudentDashboardView({
   setActiveTab: (tab: string) => void;
 }) {
   const docs = student.documents || [];
-  const links = student.projectLinks || [];
   const verifiedDocs = docs.filter((d: any) => d.status === 'VERIFIED').length;
+  const pendingDocs = docs.filter((d: any) => d.status === 'PENDING').length;
   const requiredKeys = DOC_CATEGORIES.filter((c) => c.required).map((c) => c.key);
   const uploadedKeys = new Set(docs.map((d: any) => d.category));
   const missingRequired = DOC_CATEGORIES.filter((c) => c.required && !uploadedKeys.has(c.key));
@@ -35,58 +35,52 @@ export function StudentDashboardView({
   const lcScrape = (student.scrapes || []).find((s: any) => s.platform === 'LEETCODE')?.data;
 
   return (
-    <div className="space-y-6">
-      <div className="pm-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-        <div className="flex items-center gap-5">
-          <ScoreProgressRing score={Number(student.totalScore || 0)} size={80} />
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-2xl font-medium tracking-tight">{student.fullName}</h1>
-              <StatusPill status={student.status} />
-            </div>
-            <div className="flex items-center gap-2.5 flex-wrap mt-1.5 text-xs text-[var(--text-muted)]">
-              <span className="font-mono tabular-nums px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-primary)]">
-                {student.registerNumber}
-              </span>
-              <span>Section {student.section || 'AD2'}</span>
-              <span>·</span>
-              <span>{student.department || 'School of Computing'}</span>
-            </div>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setActiveTab('documents')}
-          className="pm-btn-primary h-10 px-4 text-xs inline-flex items-center gap-2 self-start sm:self-center shrink-0"
-        >
-          Manage documents <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
-        </button>
-      </div>
-
+    <div className="space-y-4">
       {missingRequired.length > 0 && (
-        <div className="px-4 py-3.5 border border-amber-500/35 bg-amber-500/10 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5">
-            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" strokeWidth={1.5} />
+        <div className="px-4 py-2.5 border border-amber-500/35 bg-amber-500/10 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-amber-200">
+            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0" strokeWidth={1.5} />
             <span>
-              <strong className="font-medium">Mandatory documents missing:</strong>{' '}
-              {missingRequired.map((c) => c.label).join(', ')}
+              Missing mandatory marksheet: <strong className="font-semibold">{missingRequired.map((c) => c.label).join(', ')}</strong>. Upload it to keep your score moving.
             </span>
           </div>
           <button
             type="button"
             onClick={() => setActiveTab('documents')}
-            className="pm-btn-secondary h-8 px-3 text-xs shrink-0"
+            className="h-7 px-3 rounded bg-amber-500 text-[#090c10] font-semibold text-xs shrink-0 hover:bg-amber-400 ui-transition"
           >
             Upload now
           </button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <SurfaceCard className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <ScoreProgressRing score={Number(student.totalScore || 0)} size={78} />
+          <div>
+            <h2 className="text-lg font-semibold text-[var(--text-primary)]">{student.fullName}</h2>
+            <div className="text-xs font-mono text-[var(--text-muted)] mt-0.5">
+              {student.registerNumber} · Section {student.section || 'AD2'}
+              {student.facultyAdvisor ? ` · Advisor ${student.facultyAdvisor}` : ''}
+            </div>
+            <div className="flex items-center gap-2 mt-2">
+              <StatusPill status={student.status} />
+              <span className="px-2 py-0.5 text-[11px] rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                Section {student.section || 'AD2'}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="text-xs font-mono text-[var(--text-muted)] self-start sm:self-start">
+          Updated {student.updatedAt ? new Date(student.updatedAt).toLocaleDateString() : 'Today'}
+        </div>
+      </SurfaceCard>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         <StatTile
           label="Placement score"
-          value={Number(student.totalScore || 0).toFixed(1)}
-          meta="Out of 100 marks"
+          value={`${Number(student.totalScore || 0).toFixed(0)} / 100`}
+          meta="Official AD2 100-mark rubric"
           accent
         />
         <StatTile
@@ -97,109 +91,98 @@ export function StudentDashboardView({
         <StatTile
           label="Coding solved"
           value={lcScrape?.solvedTotal ?? '—'}
-          meta={lcScrape ? `E:${lcScrape.solvedEasy} · M:${lcScrape.solvedMedium} · H:${lcScrape.solvedHard}` : 'LeetCode not scraped yet'}
+          meta={lcScrape ? `E ${lcScrape.solvedEasy} · M ${lcScrape.solvedMedium} · H ${lcScrape.solvedHard}` : 'LeetCode not scraped yet'}
         />
         <StatTile
           label="Documents verified"
-          value={`${verifiedDocs}/${docs.length}`}
-          meta={`${requiredKeys.filter((k) => uploadedKeys.has(k as any)).length}/${requiredKeys.length} mandatory uploaded`}
+          value={`${verifiedDocs} / ${docs.length}`}
+          meta={`${pendingDocs} waiting for review · ${requiredKeys.filter((k) => uploadedKeys.has(k as any)).length}/${requiredKeys.length} mandatory`}
         />
       </div>
 
       <div className="grid lg:grid-cols-12 gap-4">
-        <SurfaceCard className="lg:col-span-8 p-6">
-          <div className="flex items-center justify-between mb-5">
-            <div>
-              <h2 className="text-sm font-medium">Official AD2 rubric breakdown</h2>
-              <p className="text-xs text-[var(--text-muted)] mt-0.5">11 weighted components totaling 100 marks</p>
-            </div>
-            <span className="text-xs font-mono tabular-nums font-medium px-2.5 py-1 rounded-md bg-[var(--bg-subtle)]">
-              {Number(student.totalScore || 0).toFixed(1)} / 100
+        <SurfaceCard className="lg:col-span-7 p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-sm font-semibold">Rubric breakdown</h2>
+            <span className="text-xs font-mono text-[var(--text-muted)]">
+              {Number(student.totalScore || 0).toFixed(1)} of 100 marks earned
             </span>
           </div>
-          <div className="grid sm:grid-cols-2 gap-x-6 gap-y-4">
+          <div className="space-y-2.5">
             {SCORE_RUBRIC.map((item) => {
               const val = Number(student.scores?.[item.key] ?? 0);
               const pct = Math.min(100, Math.round((val / item.max) * 100));
               return (
-                <div key={item.key}>
-                  <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="font-medium text-[var(--text-primary)]">{item.label}</span>
-                    <span className="font-mono tabular-nums">
-                      {val} <span className="text-[var(--text-muted)]">/ {item.max}</span>
-                    </span>
-                  </div>
-                  <div className="h-2 w-full rounded-full overflow-hidden bg-[var(--bg-subtle)]">
+                <div key={item.key} className="grid grid-cols-12 items-center gap-3 text-xs">
+                  <span className="col-span-4 text-[var(--text-secondary)] truncate">{item.label}</span>
+                  <div className="col-span-6 h-1.5 rounded-full overflow-hidden bg-[var(--bg-subtle)]">
                     <div
                       className="h-full rounded-full ui-transition"
                       style={{ width: `${pct}%`, backgroundColor: 'var(--accent)' }}
                     />
                   </div>
+                  <span className="col-span-2 text-right font-mono tabular-nums text-[var(--text-primary)]">
+                    {val}/{item.max}
+                  </span>
                 </div>
               );
             })}
           </div>
         </SurfaceCard>
 
-        <SurfaceCard className="lg:col-span-4 p-6 space-y-4">
-          <div>
-            <h2 className="text-sm font-medium">Live coding signals</h2>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">Synced from GitHub and LeetCode</p>
-          </div>
-          <div className="p-3.5 border border-[var(--border-subtle)] bg-[var(--bg-subtle)] rounded-lg space-y-1 text-xs">
+        <div className="lg:col-span-5 space-y-4">
+          <SurfaceCard className="p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="font-medium">GitHub</span>
-              <span className="font-mono tabular-nums">{ghScrape ? `@${ghScrape.login}` : 'Not linked'}</span>
+              <h2 className="text-sm font-semibold">Live GitHub & LeetCode</h2>
+              <button type="button" onClick={() => setActiveTab('coding')} className="text-xs text-[var(--accent-text)] hover:underline">
+                Details
+              </button>
             </div>
-            {ghScrape && (
-              <div className="font-mono tabular-nums text-[var(--text-muted)]">
-                {ghScrape.publicRepos} repos · {ghScrape.contributionsLastYear} contribs/yr · {ghScrape.totalStars}★
+            <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="font-medium">GitHub</span>
+                <span className="font-mono font-semibold text-[var(--accent-text)]">{student.scores?.github ?? 0} / 15</span>
               </div>
-            )}
-          </div>
-          <div className="p-3.5 border border-[var(--border-subtle)] bg-[var(--bg-subtle)] rounded-lg space-y-1 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-medium">LeetCode</span>
-              <span className="font-mono tabular-nums">{lcScrape ? `@${lcScrape.username}` : 'Not linked'}</span>
+              <div className="font-mono text-[var(--text-muted)]">
+                {ghScrape ? `${ghScrape.publicRepos} repos · ${ghScrape.contributionsLastYear} contributions · ${ghScrape.totalStars} stars` : 'Not scraped yet'}
+              </div>
             </div>
-            {lcScrape && (
-              <div className="font-mono tabular-nums text-[var(--text-muted)]">
-                {lcScrape.solvedTotal} solved · Rank {lcScrape.ranking ? `#${lcScrape.ranking.toLocaleString()}` : '—'}
+            <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="font-medium">LeetCode</span>
+                <span className="font-mono font-semibold text-[var(--accent-text)]">{student.scores?.coding ?? 0} / 10</span>
               </div>
-            )}
-          </div>
-          <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
-            <span className="text-[var(--text-muted)]">{links.length} project links submitted</span>
-            <button type="button" onClick={() => setActiveTab('coding')} className="font-medium text-[var(--accent-text)] hover:underline">
-              Inspect profiles
-            </button>
-          </div>
-        </SurfaceCard>
-      </div>
+              <div className="font-mono text-[var(--text-muted)]">
+                {lcScrape ? `${lcScrape.solvedTotal} solved · ${lcScrape.solvedEasy} easy · ${lcScrape.solvedMedium} medium · ${lcScrape.solvedHard} hard` : 'Not scraped yet'}
+              </div>
+            </div>
+          </SurfaceCard>
 
-      {notifications.length > 0 && (
-        <SurfaceCard className="p-6">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-medium">Recent notifications</h2>
-            <button type="button" onClick={() => setActiveTab('notifications')} className="text-xs font-medium text-[var(--accent-text)] hover:underline">
-              View all
-            </button>
-          </div>
-          <div className="divide-y divide-[var(--border-subtle)]">
-            {notifications.slice(0, 3).map((n: any) => (
-              <div key={n.id} className="py-3 flex items-start justify-between gap-4 text-xs">
-                <div>
-                  <div className="font-medium">{n.title}</div>
-                  <div className="text-[var(--text-muted)] mt-0.5">{n.message}</div>
-                </div>
-                <span className="font-mono tabular-nums shrink-0 text-[var(--text-muted)]">
-                  {new Date(n.createdAt).toLocaleDateString()}
-                </span>
+          <SurfaceCard className="p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold">Recent notifications</h2>
+              <button type="button" onClick={() => setActiveTab('notifications')} className="text-xs text-[var(--accent-text)] hover:underline">
+                All
+              </button>
+            </div>
+            {notifications.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">No notifications yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {notifications.slice(0, 3).map((n: any) => (
+                  <div key={n.id} className="flex items-start gap-2.5 text-xs">
+                    <span className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${!n.readAt ? 'bg-[var(--accent)]' : 'bg-[var(--text-muted)]'}`} />
+                    <div className="min-w-0">
+                      <div className="font-medium truncate">{n.title}</div>
+                      <div className="text-[var(--text-muted)] truncate">{n.message}</div>
+                    </div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        </SurfaceCard>
-      )}
+            )}
+          </SurfaceCard>
+        </div>
+      </div>
     </div>
   );
 }
@@ -281,137 +264,117 @@ export function StudentProfileView({
     }
   };
 
+  const unlockedSections: string[] = student.unlock?.sections || [];
+  const isLocked = student.status === 'VERIFIED' && unlockedSections.length === 0;
+
   return (
-    <div className="space-y-6">
-      <SectionTitle title="Profile & academic records" subtitle={`${student.registerNumber} · ${student.email}`} />
+    <div className="space-y-5">
+      <SectionTitle title="My Profile" subtitle="Keep your details current. The form locks once verified." />
 
-      <form onSubmit={handleSaveProfile} className="space-y-4">
-        <SurfaceCard className="p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-medium">Personal & section details</h2>
-            {student.status === 'VERIFIED' && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                <Lock className="w-3.5 h-3.5" strokeWidth={1.5} /> Verified submission
-              </span>
-            )}
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-            {[
-              { key: 'fullName', label: 'Full name', readOnly: true },
-              { key: 'dob', label: 'Date of birth (YYYY-MM-DD)' },
-              { key: 'personalEmail', label: 'Personal email', type: 'email' },
-              { key: 'mobileNumber', label: 'Mobile number' },
-              { key: 'alternateMobileNumber', label: 'Alternate mobile' },
-              { key: 'department', label: 'Department' },
-              { key: 'specialization', label: 'Specialization' },
-              { key: 'section', label: 'Section' },
-              { key: 'facultyAdvisor', label: 'Faculty advisor' },
-              { key: 'facultyAdvisorEmail', label: 'Advisor email', type: 'email' },
-              { key: 'facultyAdvisorMobile', label: 'Advisor mobile' }
-            ].map((f) => (
-              <div key={f.key}>
-                <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">{f.label}</label>
-                <input
-                  type={f.type || 'text'}
-                  readOnly={f.readOnly}
-                  value={form[f.key]}
-                  onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                  className={`pm-input w-full h-9 px-3 ${f.readOnly ? 'opacity-70 bg-[var(--bg-subtle)]' : ''}`}
-                />
-              </div>
-            ))}
-          </div>
-        </SurfaceCard>
-
-        <SurfaceCard className="p-6 space-y-4">
-          <h2 className="text-sm font-medium">Academic marks & coding profiles</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-            {[
-              { key: 'tenthPercent', label: '10th %' },
-              { key: 'twelfthPercent', label: '12th %' },
-              { key: 'sgpaSem1', label: 'Sem 1 SGPA' },
-              { key: 'sgpaSem2', label: 'Sem 2 SGPA' }
-            ].map((f) => (
-              <div key={f.key}>
-                <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">{f.label}</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={form[f.key]}
-                  onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                  className="pm-input w-full h-9 px-3 font-mono tabular-nums"
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4 text-xs">
-            <div>
-              <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">GitHub profile URL</label>
-              <input
-                type="url"
-                value={form.githubUrl}
-                onChange={(e) => setForm({ ...form, githubUrl: e.target.value })}
-                placeholder="https://github.com/username"
-                className="pm-input w-full h-9 px-3"
-              />
+      <div className="grid lg:grid-cols-12 gap-4 items-start">
+        <SurfaceCard className="lg:col-span-8 p-5">
+          <h2 className="text-sm font-semibold mb-4">Personal & academic details</h2>
+          <form onSubmit={handleSaveProfile} className="space-y-4">
+            <div className="grid sm:grid-cols-2 gap-3.5 text-xs">
+              {[
+                { key: 'dob', label: 'Date of birth', placeholder: 'YYYY-MM-DD' },
+                { key: 'department', label: 'Department' },
+                { key: 'personalEmail', label: 'Personal email', type: 'email' },
+                { key: 'mobileNumber', label: 'Mobile' },
+                { key: 'alternateMobileNumber', label: 'Alternate mobile' },
+                { key: 'specialization', label: 'Specialization' },
+                { key: 'facultyAdvisor', label: 'Faculty advisor' },
+                { key: 'facultyAdvisorEmail', label: 'Advisor email', type: 'email' },
+                { key: 'tenthPercent', label: '10th %', type: 'number', step: '0.01' },
+                { key: 'twelfthPercent', label: '12th %', type: 'number', step: '0.01' },
+                { key: 'sgpaSem1', label: 'Sem 1 SGPA', type: 'number', step: '0.01' },
+                { key: 'sgpaSem2', label: 'Sem 2 SGPA', type: 'number', step: '0.01' },
+                { key: 'githubUrl', label: 'GitHub URL', type: 'url' },
+                { key: 'leetcodeUrl', label: 'LeetCode URL', type: 'url' }
+              ].map((f) => (
+                <div key={f.key}>
+                  <label className="block text-[11px] font-medium mb-1 text-[var(--text-muted)]">{f.label}</label>
+                  <input
+                    type={f.type || 'text'}
+                    step={f.step}
+                    placeholder={f.placeholder}
+                    value={form[f.key]}
+                    onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
+                    className={`pm-input w-full h-9 px-3 ${f.type === 'number' ? 'font-mono tabular-nums' : ''}`}
+                  />
+                </div>
+              ))}
             </div>
-            <div>
-              <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">LeetCode profile URL</label>
-              <input
-                type="url"
-                value={form.leetcodeUrl}
-                onChange={(e) => setForm({ ...form, leetcodeUrl: e.target.value })}
-                placeholder="https://leetcode.com/u/username"
-                className="pm-input w-full h-9 px-3"
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end">
-            <button type="submit" disabled={saving} className="pm-btn-primary h-9 px-4 text-xs disabled:opacity-50">
-              {saving ? 'Saving...' : 'Save profile'}
-            </button>
-          </div>
-        </SurfaceCard>
-      </form>
-
-      <SurfaceCard className="p-6">
-        <form onSubmit={handleChangePassword} className="space-y-4">
-          <div className="flex items-center gap-2">
-            <KeyRound className="w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.5} />
-            <h2 className="text-sm font-medium">Change password</h2>
-          </div>
-          <div className="grid sm:grid-cols-3 gap-4 text-xs items-end">
-            <div>
-              <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">Current password</label>
-              <input
-                type="password"
-                required
-                value={pwForm.currentPassword}
-                onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
-                className="pm-input w-full h-9 px-3"
-              />
-            </div>
-            <div>
-              <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">New password (min 8 chars)</label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={pwForm.newPassword}
-                onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
-                className="pm-input w-full h-9 px-3"
-              />
-            </div>
-            <div>
-              <button type="submit" disabled={pwSaving} className="pm-btn-secondary h-9 px-4 text-xs">
-                {pwSaving ? 'Updating...' : 'Update password'}
+            <div className="pt-2">
+              <button type="submit" disabled={saving} className="pm-btn-primary h-9 px-4 text-xs disabled:opacity-50">
+                {saving ? 'Saving...' : 'Save changes'}
               </button>
             </div>
-          </div>
-        </form>
-      </SurfaceCard>
+          </form>
+        </SurfaceCard>
+
+        <div className="lg:col-span-4 space-y-4">
+          <SurfaceCard className="p-5">
+            <form onSubmit={handleChangePassword} className="space-y-3 text-xs">
+              <div className="flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.5} />
+                <h2 className="text-sm font-semibold">Change password</h2>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium mb-1 text-[var(--text-muted)]">Current password</label>
+                <input
+                  type="password"
+                  required
+                  value={pwForm.currentPassword}
+                  onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                  className="pm-input w-full h-9 px-3"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium mb-1 text-[var(--text-muted)]">New password (min 8 chars)</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={pwForm.newPassword}
+                  onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                  className="pm-input w-full h-9 px-3"
+                />
+              </div>
+              <button type="submit" disabled={pwSaving} className="pm-btn-secondary w-full h-9 text-xs">
+                {pwSaving ? 'Updating...' : 'Update password'}
+              </button>
+            </form>
+          </SurfaceCard>
+
+          <SurfaceCard className="p-5 space-y-3 text-xs">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-semibold">Lock status</h2>
+              <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${isLocked ? 'bg-amber-500/15 text-amber-400' : 'bg-emerald-500/15 text-emerald-400'}`}>
+                {isLocked ? 'Verified & Locked' : 'Editable'}
+              </span>
+            </div>
+            <p className="text-[var(--text-muted)] leading-relaxed">
+              Your form locks once a coordinator verifies your marksheets. Ask them to unlock a field if something needs changing.
+            </p>
+            <div className="space-y-2 pt-1 border-t border-[var(--border-subtle)]">
+              {[
+                { label: 'Personal details', open: !isLocked || unlockedSections.includes('BASIC_DATA') },
+                { label: 'Academic marks', open: !isLocked || unlockedSections.includes('BASIC_DATA') },
+                { label: 'Coding links', open: !isLocked || unlockedSections.includes('LINKS') }
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between">
+                  <span className="text-[var(--text-secondary)]">{row.label}</span>
+                  <span className={`font-mono text-[11px] inline-flex items-center gap-1 ${row.open ? 'text-[var(--accent-text)]' : 'text-[var(--text-muted)]'}`}>
+                    {!row.open && <Lock className="w-3 h-3" strokeWidth={1.5} />}
+                    {row.open ? 'Open' : 'Locked'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </SurfaceCard>
+        </div>
+      </div>
     </div>
   );
 }
@@ -421,48 +384,54 @@ export function StudentCodingView({ student }: { student: any }) {
   const lc = (student.scrapes || []).find((s: any) => s.platform === 'LEETCODE')?.data;
 
   return (
-    <div className="space-y-6">
-      <SectionTitle title="Coding profiles" subtitle="Live-scraped metrics from GitHub and LeetCode" />
+    <div className="space-y-5">
+      <SectionTitle title="Coding Profiles" subtitle="Live stats refresh from GitHub and LeetCode." />
 
       <div className="grid lg:grid-cols-2 gap-4">
-        <SurfaceCard className="p-6 space-y-4">
+        <SurfaceCard className="p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-medium">GitHub</h2>
-              <p className="text-xs font-mono text-[var(--text-muted)]">{gh ? `@${gh.login}` : student.githubUrl || 'Not linked'}</p>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-center font-mono text-xs font-semibold">
+                GH
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold">GitHub</h2>
+                <p className="text-xs font-mono text-[var(--text-muted)]">{gh ? `@${gh.login}` : student.githubUrl || 'Not linked'}</p>
+              </div>
             </div>
-            <span className="text-sm font-mono tabular-nums font-medium px-2.5 py-1 rounded bg-[var(--bg-subtle)]">
-              {student.scores?.github ?? 0} / 15
-            </span>
+            <div className="text-right">
+              <div className="text-sm font-mono tabular-nums font-semibold text-[var(--accent-text)]">
+                {student.scores?.github ?? 0} / 15
+              </div>
+              <div className="text-[11px] text-[var(--text-muted)]">GitHub score</div>
+            </div>
           </div>
           {gh ? (
             <>
-              <div className="grid grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-3 gap-2.5 text-xs">
                 <div className="p-3 bg-[var(--bg-subtle)] rounded-lg">
-                  <div className="text-[var(--text-muted)]">Public repos</div>
-                  <div className="text-lg font-mono tabular-nums font-medium mt-1">{gh.publicRepos}</div>
+                  <div className="text-lg font-mono tabular-nums font-semibold">{gh.publicRepos}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">public repos</div>
                 </div>
                 <div className="p-3 bg-[var(--bg-subtle)] rounded-lg">
-                  <div className="text-[var(--text-muted)]">Contributions</div>
-                  <div className="text-lg font-mono tabular-nums font-medium mt-1">{gh.contributionsLastYear}</div>
+                  <div className="text-lg font-mono tabular-nums font-semibold">{gh.contributionsLastYear}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">contributions/yr</div>
                 </div>
                 <div className="p-3 bg-[var(--bg-subtle)] rounded-lg">
-                  <div className="text-[var(--text-muted)]">Total stars</div>
-                  <div className="text-lg font-mono tabular-nums font-medium mt-1">{gh.totalStars}</div>
+                  <div className="text-lg font-mono tabular-nums font-semibold">{gh.totalStars}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">total stars</div>
                 </div>
               </div>
               {gh.topRepos?.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs font-medium text-[var(--text-muted)]">Top repositories</div>
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">Top repositories</div>
                   <div className="divide-y divide-[var(--border-subtle)]">
                     {gh.topRepos.slice(0, 4).map((r: any) => (
                       <div key={r.name} className="py-2 flex items-center justify-between text-xs">
-                        <a href={r.url} target="_blank" rel="noreferrer" className="font-medium text-[var(--accent-text)] hover:underline">
+                        <a href={r.url} target="_blank" rel="noreferrer" className="font-mono text-[var(--accent-text)] hover:underline">
                           {r.name}
                         </a>
-                        <span className="font-mono tabular-nums text-[var(--text-muted)]">
-                          {r.language || 'Code'} · {r.stars}★
-                        </span>
+                        <span className="font-mono tabular-nums text-[var(--text-muted)]">★ {r.stars}</span>
                       </div>
                     ))}
                   </div>
@@ -474,39 +443,47 @@ export function StudentCodingView({ student }: { student: any }) {
           )}
         </SurfaceCard>
 
-        <SurfaceCard className="p-6 space-y-4">
+        <SurfaceCard className="p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-medium">LeetCode</h2>
-              <p className="text-xs font-mono text-[var(--text-muted)]">{lc ? `@${lc.username}` : student.leetcodeUrl || 'Not linked'}</p>
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] flex items-center justify-center font-mono text-xs font-semibold">
+                LC
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold">LeetCode</h2>
+                <p className="text-xs font-mono text-[var(--text-muted)]">{lc ? `@${lc.username}` : student.leetcodeUrl || 'Not linked'}</p>
+              </div>
             </div>
-            <span className="text-sm font-mono tabular-nums font-medium px-2.5 py-1 rounded bg-[var(--bg-subtle)]">
-              {student.scores?.coding ?? 0} / 10
-            </span>
+            <div className="text-right">
+              <div className="text-sm font-mono tabular-nums font-semibold text-[var(--accent-text)]">
+                {student.scores?.coding ?? 0} / 10
+              </div>
+              <div className="text-[11px] text-[var(--text-muted)]">LeetCode score</div>
+            </div>
           </div>
           {lc ? (
             <>
-              <div className="grid grid-cols-4 gap-3 text-xs">
+              <div className="grid grid-cols-4 gap-2.5 text-xs">
                 <div className="p-3 bg-[var(--bg-subtle)] rounded-lg">
-                  <div className="text-[var(--text-muted)]">Total</div>
-                  <div className="text-lg font-mono tabular-nums font-medium mt-1">{lc.solvedTotal}</div>
+                  <div className="text-lg font-mono tabular-nums font-semibold">{lc.solvedTotal}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">Total</div>
                 </div>
                 <div className="p-3 bg-[var(--bg-subtle)] rounded-lg">
-                  <div className="text-emerald-600 dark:text-emerald-400">Easy</div>
-                  <div className="text-lg font-mono tabular-nums font-medium mt-1">{lc.solvedEasy}</div>
+                  <div className="text-lg font-mono tabular-nums font-semibold text-emerald-400">{lc.solvedEasy}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">Easy</div>
                 </div>
                 <div className="p-3 bg-[var(--bg-subtle)] rounded-lg">
-                  <div className="text-amber-600 dark:text-amber-400">Medium</div>
-                  <div className="text-lg font-mono tabular-nums font-medium mt-1">{lc.solvedMedium}</div>
+                  <div className="text-lg font-mono tabular-nums font-semibold text-amber-400">{lc.solvedMedium}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">Medium</div>
                 </div>
                 <div className="p-3 bg-[var(--bg-subtle)] rounded-lg">
-                  <div className="text-red-600 dark:text-red-400">Hard</div>
-                  <div className="text-lg font-mono tabular-nums font-medium mt-1">{lc.solvedHard}</div>
+                  <div className="text-lg font-mono tabular-nums font-semibold text-red-400">{lc.solvedHard}</div>
+                  <div className="text-[11px] text-[var(--text-muted)]">Hard</div>
                 </div>
               </div>
               {lc.recentSubmissions?.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs font-medium text-[var(--text-muted)]">Recent accepted</div>
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-medium text-[var(--text-muted)]">Recent accepted submissions</div>
                   <div className="divide-y divide-[var(--border-subtle)]">
                     {lc.recentSubmissions.slice(0, 4).map((sub: any, i: number) => (
                       <div key={i} className="py-2 flex items-center justify-between text-xs">
@@ -570,16 +547,16 @@ export function StudentProjectsView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SectionTitle
-        title="Projects & proof links"
-        subtitle="Submit GitHub repositories, live full-stack demos, and in-house project links"
+        title="Projects & Links"
+        subtitle="Verified links count toward the Projects and Full-stack marks."
       />
 
-      <SurfaceCard className="p-6">
+      <SurfaceCard className="p-5">
         <form onSubmit={handleAdd} className="grid sm:grid-cols-12 gap-3 items-end text-xs">
           <div className="sm:col-span-3">
-            <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">Category</label>
+            <label className="block text-[11px] font-medium mb-1 text-[var(--text-muted)]">Category</label>
             <select value={category} onChange={(e) => setCategory(e.target.value)} className="pm-input w-full h-9 px-3">
               {LINK_CATEGORIES.map((c) => (
                 <option key={c.key} value={c.key}>{c.label}</option>
@@ -587,24 +564,24 @@ export function StudentProjectsView({
             </select>
           </div>
           <div className="sm:col-span-4">
-            <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">Project title</label>
+            <label className="block text-[11px] font-medium mb-1 text-[var(--text-muted)]">Title</label>
             <input
               required
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder="Placement Metrics Portal"
+              placeholder="Smart attendance system"
               className="pm-input w-full h-9 px-3"
             />
           </div>
           <div className="sm:col-span-3">
-            <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">URL</label>
+            <label className="block text-[11px] font-medium mb-1 text-[var(--text-muted)]">URL</label>
             <input
               required
               type="url"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               placeholder="https://github.com/..."
-              className="pm-input w-full h-9 px-3"
+              className="pm-input w-full h-9 px-3 font-mono"
             />
           </div>
           <div className="sm:col-span-2">
@@ -615,37 +592,47 @@ export function StudentProjectsView({
         </form>
       </SurfaceCard>
 
-      <SurfaceCard className="divide-y divide-[var(--border-subtle)]">
-        {links.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[var(--text-muted)]">No project links submitted yet.</div>
-        ) : (
-          links.map((l: any) => (
-            <div key={l.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-medium">{l.label}</span>
-                  <span className="px-2 py-0.5 bg-[var(--bg-subtle)] rounded-md text-[var(--text-secondary)]">
-                    {linkCategoryLabel(l.category)}
-                  </span>
-                  <StatusPill status={l.status} />
-                </div>
-                <a href={l.url} target="_blank" rel="noreferrer" className="text-[var(--accent-text)] hover:underline inline-flex items-center gap-1 truncate">
-                  {l.url} <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
-                </a>
-                {l.reviewNote && <div className="text-[var(--text-muted)]">Reviewer note: {l.reviewNote}</div>}
-              </div>
-              {l.status !== 'VERIFIED' && (
-                <button
-                  type="button"
-                  onClick={() => handleDelete(l.id)}
-                  className="pm-btn-secondary h-8 px-3 inline-flex items-center gap-1.5 self-start sm:self-center"
-                >
-                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Remove
-                </button>
-              )}
-            </div>
-          ))
-        )}
+      <SurfaceCard className="overflow-x-auto">
+        <table className="w-full text-xs text-left">
+          <thead className="border-b border-[var(--border-subtle)] text-[var(--text-muted)] bg-[var(--bg-subtle)]">
+            <tr>
+              <th className="p-3.5 font-medium">Category</th>
+              <th className="p-3.5 font-medium">Title</th>
+              <th className="p-3.5 font-medium">Status</th>
+              <th className="p-3.5 font-medium">Reviewer note</th>
+              <th className="p-3.5 font-medium text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--border-subtle)]">
+            {links.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="p-8 text-center text-[var(--text-muted)]">No project links submitted yet.</td>
+              </tr>
+            ) : (
+              links.map((l: any) => (
+                <tr key={l.id} className="hover:bg-[var(--bg-hover)] ui-transition">
+                  <td className="p-3.5">
+                    <span className="px-2 py-0.5 bg-[var(--bg-subtle)] rounded text-[11px]">{linkCategoryLabel(l.category)}</span>
+                  </td>
+                  <td className="p-3.5 font-medium">
+                    <a href={l.url} target="_blank" rel="noreferrer" className="hover:underline inline-flex items-center gap-1 text-[var(--accent-text)]">
+                      {l.label} <ExternalLink className="w-3 h-3" strokeWidth={1.5} />
+                    </a>
+                  </td>
+                  <td className="p-3.5"><StatusPill status={l.status} /></td>
+                  <td className="p-3.5 text-[var(--text-muted)]">{l.reviewNote || 'Awaiting review'}</td>
+                  <td className="p-3.5 text-right">
+                    {l.status !== 'VERIFIED' && (
+                      <button type="button" onClick={() => handleDelete(l.id)} className="text-red-400 hover:underline inline-flex items-center gap-1">
+                        <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Remove
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </SurfaceCard>
     </div>
   );
@@ -698,87 +685,105 @@ export function StudentDocumentsView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SectionTitle
-        title="Document submission"
-        subtitle="Upload marksheets, internship proof, certifications, and competition records (PDF, JPG, PNG, WEBP up to 10 MB)"
+        title="Documents"
+        subtitle="Upload proofs for the rubric. PDF, JPG, PNG or WEBP, up to 10 MB."
       />
 
-      <SurfaceCard className="p-6">
-        <form onSubmit={handleUpload} className="grid sm:grid-cols-12 gap-3 items-end text-xs">
-          <div className="sm:col-span-4">
-            <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">Category</label>
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className="pm-input w-full h-9 px-3">
-              {DOC_CATEGORIES.map((c) => (
-                <option key={c.key} value={c.key}>
-                  {c.label}{c.required ? ' (Required)' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="sm:col-span-3">
-            <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">File</label>
-            <input
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png,.webp"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="w-full text-xs text-[var(--text-secondary)]"
-            />
-          </div>
-          <div className="sm:col-span-3">
-            <label className="block font-medium mb-1.5 text-[var(--text-secondary)]">Note (optional)</label>
-            <input
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Issuer or semester"
-              className="pm-input w-full h-9 px-3"
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <button type="submit" disabled={uploading} className="pm-btn-primary w-full h-9 px-3 inline-flex items-center justify-center gap-1.5">
-              <Upload className="w-4 h-4" strokeWidth={1.5} /> {uploading ? 'Uploading...' : 'Upload'}
-            </button>
-          </div>
-        </form>
-      </SurfaceCard>
-
-      <SurfaceCard className="divide-y divide-[var(--border-subtle)]">
-        {docs.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[var(--text-muted)]">No documents uploaded yet.</div>
-        ) : (
-          docs.map((d: any) => (
-            <div key={d.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <FileText className="w-4 h-4 text-[var(--text-muted)]" strokeWidth={1.5} />
-                  <span className="font-medium">{docCategoryLabel(d.category)}</span>
-                  <StatusPill status={d.status} />
-                </div>
-                <div className="font-mono text-[var(--text-muted)]">
-                  {d.fileName} · {(d.sizeBytes / 1024).toFixed(0)} KB
-                </div>
-                {d.reviewNote && <div className="text-[var(--text-secondary)]">Review note: {d.reviewNote}</div>}
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {d.fileUrl && (
-                  <a href={d.fileUrl} target="_blank" rel="noreferrer" className="pm-btn-secondary h-8 px-3 inline-flex items-center gap-1.5">
-                    View <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
-                  </a>
-                )}
-                {d.status !== 'VERIFIED' && (
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(d.id)}
-                    className="pm-btn-secondary h-8 px-3 inline-flex items-center gap-1.5"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} /> Delete
-                  </button>
-                )}
-              </div>
+      <div className="grid lg:grid-cols-12 gap-4 items-start">
+        <SurfaceCard className="lg:col-span-5 p-5">
+          <h2 className="text-sm font-semibold mb-4">Upload a document</h2>
+          <form onSubmit={handleUpload} className="space-y-3.5 text-xs">
+            <div>
+              <label className="block text-[11px] font-medium mb-1 text-[var(--text-muted)]">Category</label>
+              <select value={category} onChange={(e) => setCategory(e.target.value)} className="pm-input w-full h-9 px-3">
+                {DOC_CATEGORIES.map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.label}{c.required ? ' (required)' : ''}
+                  </option>
+                ))}
+              </select>
             </div>
-          ))
-        )}
-      </SurfaceCard>
+            <div>
+              <label className="block text-[11px] font-medium mb-1 text-[var(--text-muted)]">File</label>
+              <label className="flex flex-col items-center justify-center p-5 border border-dashed border-[var(--border-strong)] rounded-lg bg-[var(--bg-subtle)] cursor-pointer hover:border-[var(--accent)] ui-transition text-center">
+                <Upload className="w-5 h-5 text-[var(--text-muted)] mb-1.5" strokeWidth={1.5} />
+                <span className="font-medium text-[var(--text-primary)]">
+                  {file ? file.name : 'Drop a file here or browse'}
+                </span>
+                <span className="text-[11px] text-[var(--text-muted)] mt-0.5">PDF, JPG, PNG or WEBP · up to 10 MB</span>
+                <input
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.webp"
+                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+            <div>
+              <label className="block text-[11px] font-medium mb-1 text-[var(--text-muted)]">Note (optional)</label>
+              <input
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Scanned copy, both sides"
+                className="pm-input w-full h-9 px-3"
+              />
+            </div>
+            <button type="submit" disabled={uploading} className="pm-btn-primary w-full h-9 text-xs">
+              {uploading ? 'Uploading...' : 'Upload document'}
+            </button>
+          </form>
+        </SurfaceCard>
+
+        <SurfaceCard className="lg:col-span-7 overflow-hidden">
+          <div className="p-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
+            <h2 className="text-sm font-semibold">Your uploads</h2>
+            <span className="text-xs font-mono text-[var(--text-muted)]">{docs.length} files</span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs text-left">
+              <thead className="border-b border-[var(--border-subtle)] text-[var(--text-muted)] bg-[var(--bg-subtle)]">
+                <tr>
+                  <th className="p-3 font-medium">Category</th>
+                  <th className="p-3 font-medium">File</th>
+                  <th className="p-3 font-medium">Size</th>
+                  <th className="p-3 font-medium">Status</th>
+                  <th className="p-3 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {docs.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="p-8 text-center text-[var(--text-muted)]">No documents uploaded yet.</td>
+                  </tr>
+                ) : (
+                  docs.map((d: any) => (
+                    <tr key={d.id} className="hover:bg-[var(--bg-hover)] ui-transition">
+                      <td className="p-3 font-medium">{docCategoryLabel(d.category)}</td>
+                      <td className="p-3 font-mono text-[var(--text-muted)] truncate max-w-[160px]">{d.fileName}</td>
+                      <td className="p-3 font-mono tabular-nums text-[var(--text-muted)]">{(d.sizeBytes / 1024).toFixed(0)} KB</td>
+                      <td className="p-3"><StatusPill status={d.status} /></td>
+                      <td className="p-3 text-right space-x-2">
+                        {d.fileUrl && (
+                          <a href={d.fileUrl} target="_blank" rel="noreferrer" className="text-[var(--accent-text)] hover:underline">
+                            View
+                          </a>
+                        )}
+                        {d.status !== 'VERIFIED' && (
+                          <button type="button" onClick={() => handleDelete(d.id)} className="text-red-400 hover:underline">
+                            Delete
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </SurfaceCard>
+      </div>
     </div>
   );
 }
@@ -805,7 +810,7 @@ export function NotificationsView({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SectionTitle
         title="Notifications"
         subtitle="Verification updates and coordinator announcements"
@@ -841,17 +846,17 @@ export function NotificationsView({
 
 export function RubricRulesView() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <SectionTitle
-        title="Official AD2 matrix rules"
-        subtitle="SRM School of Computing 100-mark placement scoring rubric"
+        title="Matrix rules · 100 marks"
+        subtitle="Who scores each component, and how the 100 marks split."
       />
       <SurfaceCard className="overflow-x-auto">
         <table className="w-full text-xs text-left">
           <thead className="border-b border-[var(--border-subtle)] text-[var(--text-muted)] bg-[var(--bg-subtle)]">
             <tr>
               <th className="p-3.5 font-medium">Component</th>
-              <th className="p-3.5 font-medium">Max marks</th>
+              <th className="p-3.5 font-medium">Max</th>
               <th className="p-3.5 font-medium">Mode</th>
               <th className="p-3.5 font-medium">Scoring split-up</th>
             </tr>
@@ -861,7 +866,15 @@ export function RubricRulesView() {
               <tr key={r.key} className="hover:bg-[var(--bg-hover)] ui-transition">
                 <td className="p-3.5 font-medium">{r.label}</td>
                 <td className="p-3.5 font-mono tabular-nums">{r.max}</td>
-                <td className="p-3.5">{r.auto ? 'Auto + Review' : 'Coordinator'}</td>
+                <td className="p-3.5">
+                  <span className={`px-2 py-0.5 rounded text-[11px] border ${
+                    r.auto
+                      ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                  }`}>
+                    {r.auto ? 'Auto + Review' : 'Coordinator'}
+                  </span>
+                </td>
                 <td className="p-3.5 text-[var(--text-secondary)]">{r.hint}</td>
               </tr>
             ))}
