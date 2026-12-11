@@ -120,7 +120,7 @@ const DEVELOPERS = [
     name: 'Sai Siddharth',
     initials: 'SS',
     role: 'Backend, Database, Scrapers & Deployment',
-    group: 'II Year · Section AD2',
+    group: 'II Year · Section AO1',
     bio: 'Built the Next.js API backend, Prisma & Supabase PostgreSQL database, 11-component AD2 scoring engine, GitHub & LeetCode scrapers, Nodemailer email outreach, XLSX exporters, and Vercel deployment.',
     skills: ['Next.js API', 'PostgreSQL', 'Prisma', 'Scrapers', 'TypeScript']
   },
@@ -128,7 +128,7 @@ const DEVELOPERS = [
     name: 'Malik Mohmmad Ausaib',
     initials: 'MA',
     role: 'Frontend',
-    group: 'II Year · Section AD2',
+    group: 'II Year · Section AO1',
     bio: 'Built the React & Next.js frontend views, interactive student and coordinator workflows, and client state integration.',
     skills: ['React', 'Next.js', 'TypeScript', 'Client Workflows']
   },
@@ -136,7 +136,7 @@ const DEVELOPERS = [
     name: 'Y Harshitha',
     initials: 'YH',
     role: 'UI Design',
-    group: 'II Year · Section AD2',
+    group: 'II Year · Section AO1',
     bio: 'Designed the visual layout, typography, spacing system, and interface components across the portal.',
     skills: ['UI Design', 'Design Systems', 'Typography', 'UX']
   }
@@ -926,6 +926,7 @@ function PlacementMetricsApp() {
                   <div>
                     <div className="text-sm font-medium">{dev.name}</div>
                     <div className={`text-xs ${theme.accentText} font-medium`}>{dev.role}</div>
+                    <div className={`text-xs font-mono mt-0.5 ${theme.textMuted}`}>{dev.group}</div>
                   </div>
                   <p className={`text-xs leading-relaxed ${theme.textSecondary}`}>{dev.bio}</p>
                 </Card>
