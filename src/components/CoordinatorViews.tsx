@@ -63,7 +63,7 @@ export function CoordinatorDashboardView({
         <div>
           <h1 className="text-2xl font-medium tracking-tight">Coordinator desk</h1>
           <p className={`text-xs mt-1 ${theme.textMuted}`}>
-            Section AO1 evaluation queue, verification status, and institutional exports
+            Section AD1 evaluation queue, verification status, and institutional exports
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -101,7 +101,7 @@ export function CoordinatorDashboardView({
         <Card theme={theme} className="p-5">
           <div className={`text-xs font-medium ${theme.textMuted}`}>Total candidates</div>
           <div className="text-3xl font-medium font-mono tabular-nums mt-2 leading-none">{students.length}</div>
-          <div className={`text-xs mt-2 ${theme.textMuted}`}>Active AO1 submissions</div>
+          <div className={`text-xs mt-2 ${theme.textMuted}`}>Active AD1 submissions</div>
         </Card>
         <Card theme={theme} className="p-5">
           <div className={`text-xs font-medium ${theme.textMuted}`}>Verified candidates</div>
@@ -448,7 +448,7 @@ export function CoordinatorMissingDocsView({
   notify: (msg: string) => void;
 }) {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [customSubject, setCustomSubject] = useState('Reminder: Pending Placement Documents — Section AO1');
+  const [customSubject, setCustomSubject] = useState('Reminder: Pending Placement Documents — Section AD1');
   const [customMessage, setCustomMessage] = useState('Please upload your pending 10th, 12th, and CGPA marksheets on the Placement Metrics portal.');
   const [sending, setSending] = useState(false);
 

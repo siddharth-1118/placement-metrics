@@ -344,7 +344,7 @@ function buildPlacementMatrixXlsx(students: ExportableCandidate[], baseUrl = "")
     const row: XlsxRow = [
       { value: s.registerNumber || "", style: "center" },
       { value: s.fullName || "", style: "default" },
-      { value: s.section || "AO1", style: "center" },
+      { value: s.section || "AD1", style: "center" },
       { value: s.specialization || "B.Tech - AIML", style: "center" },
       { value: s.facultyAdvisor || "Dr. Kaliraj G", style: "center" },
       tenthScore > 0 ? tenthScore : "",
@@ -464,13 +464,13 @@ function buildPlacementMatrixXlsx(students: ExportableCandidate[], baseUrl = "")
     headers,
     rows,
     columnWidths,
-    sheetName: "AO1 Placement Matrix",
+    sheetName: "AD1 Placement Matrix",
   });
 }
 
 function createXlsxResponse(buffer: Buffer): NextResponse {
   const dateStr = new Date().toISOString().slice(0, 10);
-  const filename = `SRM_Placement_Matrix_AO1_${dateStr}.xlsx`;
+  const filename = `SRM_Placement_Matrix_AD1_${dateStr}.xlsx`;
 
   return new NextResponse(new Uint8Array(buffer), {
     status: 200,

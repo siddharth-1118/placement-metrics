@@ -63,7 +63,7 @@ export function StudentDashboardView({
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-2xl font-medium tracking-tight">Placement overview</h1>
             <span className={`text-xs font-mono px-2 py-0.5 border ${theme.border} ${theme.surface} rounded-md tabular-nums ${theme.textSecondary}`}>
-              {student.registerNumber} · {student.section || 'AO1'}
+              {student.registerNumber} · {student.section || 'AD1'}
             </span>
             <StatusPill status={student.status} theme={theme} />
           </div>
@@ -114,7 +114,7 @@ export function StudentDashboardView({
             {student.rank ? `#${student.rank}` : '—'}
           </div>
           <div className={`text-xs mt-2 ${theme.textMuted}`}>
-            {totalStudents ? `of ${totalStudents} candidates` : 'Ranked among AO1 batch'}
+            {totalStudents ? `of ${totalStudents} candidates` : 'Ranked among AD1 batch'}
           </div>
         </Card>
 
@@ -143,7 +143,7 @@ export function StudentDashboardView({
         <Card theme={theme} className="lg:col-span-8 p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-sm font-medium">Official AO1 rubric breakdown</h2>
+              <h2 className="text-sm font-medium">Official AD1 rubric breakdown</h2>
               <p className={`text-xs ${theme.textMuted}`}>11 weighted components totaling 100 marks</p>
             </div>
             <span className="text-xs font-mono tabular-nums font-medium">
@@ -258,7 +258,7 @@ export function StudentProfileView({
     alternateMobileNumber: student.alternateMobileNumber || '',
     department: student.department || '',
     specialization: student.specialization || '',
-    section: student.section || 'AO1',
+    section: student.section || 'AD1',
     facultyAdvisor: student.facultyAdvisor || '',
     facultyAdvisorEmail: student.facultyAdvisorEmail || '',
     facultyAdvisorMobile: student.facultyAdvisorMobile || '',
@@ -956,7 +956,7 @@ export function RubricRulesView({ theme, Card }: { theme: ThemeConfig; Card: Car
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-medium tracking-tight">Official AO1 matrix rules</h1>
+        <h1 className="text-xl font-medium tracking-tight">Official AD1 matrix rules</h1>
         <p className={`text-xs mt-1 ${theme.textMuted}`}>SRM School of Computing 100-mark placement scoring rubric</p>
       </div>
       <Card theme={theme} className="overflow-x-auto">

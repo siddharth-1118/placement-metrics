@@ -110,15 +110,15 @@ const DEVELOPERS = [
     name: 'Sai Siddharth',
     initials: 'SS',
     role: 'Data & Analytics Engineer',
-    group: 'II Year · Section AO1',
-    bio: 'Designed the 11-component AO1 placement rubric, XLSX exporters, and institutional reporting.',
+    group: 'II Year · Section AD1',
+    bio: 'Designed the 11-component AD1 placement rubric, XLSX exporters, and institutional reporting.',
     skills: ['Analytics', 'SQL', 'Python', 'UI Systems']
   },
   {
     name: 'Malik Mohmmad Ausaib',
     initials: 'MA',
     role: 'Lead Full-Stack Developer',
-    group: 'II Year · Section AO1',
+    group: 'II Year · Section AD1',
     bio: 'Architected the Placement Metrics portal, automated scoring engine, and coordinator review workflows.',
     skills: ['React', 'Next.js', 'Prisma', 'PostgreSQL']
   },
@@ -126,7 +126,7 @@ const DEVELOPERS = [
     name: 'Y Harshitha',
     initials: 'YH',
     role: 'Developer & UX Systems',
-    group: 'II Year · Section AO1',
+    group: 'II Year · Section AD1',
     bio: 'Designed student placement analytics workflows, document verification queues, and automated missing-document reminder templates.',
     skills: ['Product Design', 'React', 'Analytics', 'Workflow UX', 'SQL']
   }
@@ -162,7 +162,7 @@ class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError:
   }
 }
 
-function BrandLogo({ theme, subLabel = 'II Year · Section AO1' }: { theme: ThemeConfig; subLabel?: string }) {
+function BrandLogo({ theme, subLabel = 'II Year · Section AD1' }: { theme: ThemeConfig; subLabel?: string }) {
   return (
     <div className="flex items-center gap-3 select-none">
       <div className={`w-8 h-8 ${theme.radius} flex items-center justify-center border ${theme.border} ${theme.subtle}`}>
@@ -383,10 +383,10 @@ function PlacementMetricsApp() {
           <div className="lg:col-span-7 space-y-6">
             <div className={`inline-flex items-center gap-2 px-3 py-1 text-xs font-medium border ${theme.border} ${theme.surface} rounded-md ${theme.textSecondary}`}>
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-              II Year · Section AO1 · Academic Year 2026
+              II Year · Section AD1 · Academic Year 2026
             </div>
             <h1 className="text-3xl sm:text-4xl font-medium tracking-tight leading-[1.12]">
-              Placement readiness and document verification for Section AO1
+              Placement readiness and document verification for Section AD1
             </h1>
             <p className={`text-sm sm:text-base leading-relaxed max-w-xl ${theme.textSecondary}`}>
               Sign in with your college email and password to open your Student Portal, Coordinator Verification Desk, or Governance Console.
@@ -630,7 +630,7 @@ function PlacementMetricsApp() {
               <div className="flex items-center justify-between border-b border-inherit pb-4">
                 <div>
                   <h3 className="text-base font-medium">About Placement Metrics</h3>
-                  <p className={`text-xs ${theme.textMuted}`}>SRM School of Computing · Section AO1</p>
+                  <p className={`text-xs ${theme.textMuted}`}>SRM School of Computing · Section AD1</p>
                 </div>
                 <button type="button" onClick={() => setShowWelcomeAbout(false)} className={`p-1.5 border ${theme.border} ${theme.radius}`}>
                   <X className="w-4 h-4" strokeWidth={1.5} />
@@ -846,7 +846,7 @@ function PlacementMetricsApp() {
           <div className="space-y-6">
             <div>
               <h1 className="text-xl font-medium tracking-tight">About Placement Metrics</h1>
-              <p className={`text-xs mt-1 ${theme.textMuted}`}>SRM Institute of Science and Technology · Section AO1</p>
+              <p className={`text-xs mt-1 ${theme.textMuted}`}>SRM Institute of Science and Technology · Section AD1</p>
             </div>
             <div className="grid sm:grid-cols-3 gap-4">
               {DEVELOPERS.map((dev) => (
